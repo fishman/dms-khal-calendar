@@ -316,53 +316,66 @@ PluginComponent {
             var eParts = ev.end.split("-");
             editEndDate = new Date(parseInt(eParts[0]), parseInt(eParts[1]) - 1, parseInt(eParts[2]));
         } else {
-            editStartDate = new Date(ev.start);
-            editEndDate = new Date(ev.end);
+            var sParts = ev.start.split(" ");
+            var sDate = sParts[0].split("-");
+            var sTime = sParts.length > 1 ? sParts[1].split(":") : [0, 0];
+            editStartDate = new Date(parseInt(sDate[0]), parseInt(sDate[1]) - 1, parseInt(sDate[2]),
+                                      parseInt(sTime[0]), parseInt(sTime[1]));
+
+            var eParts2 = ev.end.split(" ");
+            var eDate = eParts2[0].split("-");
+            var eTime = eParts2.length > 1 ? eParts2[1].split(":") : [0, 0];
+            editEndDate = new Date(parseInt(eDate[0]), parseInt(eDate[1]) - 1, parseInt(eDate[2]),
+                                    parseInt(eTime[0]), parseInt(eTime[1]));
         }
 
         showEditForm = true;
         showAddForm = false;
     }
 
-    function saveEdit() {
-        if (!editEvent || !editEvent.filename) return;
+    function icsPath() {
+        if (!editEvent || !editEvent.uid || !editEvent.calendar) return "";
+        return vdirBasePath + "/" + editEvent.calendar + "/" + editEvent.uid + ".ics";
+    }
 
-        var cmdArgs = ["python3", root.wrapperPath, "edit",
-            "" + editEvent.calendarIndex, editEvent.filename,
-            "--title", editTitle];
+    function saveEdit() {
+        if (!editEvent || !editEvent.uid) return;
+        var path = icsPath();
+        if (!path) { editError = "Cannot locate event file"; return; }
+
+        var sedCmds = "";
+
+        var escapedTitle = editTitle.replace(/\\/g, "\\\\").replace(/&/g, "\\&");
+        sedCmds += "sed -i 's|^SUMMARY:.*|SUMMARY:" + escapedTitle + "|' " + path + "; ";
 
         if (editAllDay) {
-            cmdArgs.push("--all-day");
-            cmdArgs.push("--start-date");
-            cmdArgs.push(formatQcalDate(editStartDate));
-            cmdArgs.push("--end-date");
-            // All-day end in CalDAV is exclusive, so add 1 day
-            var endD = new Date(editStartDate.getTime() + 86400000);
-            cmdArgs.push(formatQcalDate(endD));
+            var sd = formatKhalDate(editStartDate);
+            sedCmds += "sed -i 's|^DTSTART[^:]*:.*|DTSTART;VALUE=DATE:" + sd + "|' " + path + "; ";
+            var ed = new Date(editStartDate.getTime() + 86400000);
+            sedCmds += "sed -i 's|^DTEND[^:]*:.*|DTEND;VALUE=DATE:" + formatKhalDate(ed) + "|' " + path + "; ";
         } else {
-            cmdArgs.push("--start-date");
-            cmdArgs.push(formatQcalDate(editStartDate));
-            cmdArgs.push("--start-time");
-            cmdArgs.push(formatQcalTime(editStartDate));
-            cmdArgs.push("--end-date");
-            cmdArgs.push(formatQcalDate(editEndDate));
-            cmdArgs.push("--end-time");
-            cmdArgs.push(formatQcalTime(editEndDate));
+            var st = formatKhalDate(editStartDate) + "T" + formatKhalTime(editStartDate).replace(":", "") + "00";
+            var et = formatKhalDate(editEndDate) + "T" + formatKhalTime(editEndDate).replace(":", "") + "00";
+            sedCmds += "sed -i 's|^DTSTART[^:]*:.*|DTSTART:" + st + "|' " + path + "; ";
+            sedCmds += "sed -i 's|^DTEND[^:]*:.*|DTEND:" + et + "|' " + path + "; ";
         }
 
-        cmdArgs.push("--location");
-        cmdArgs.push(editLocation);
+        var escapedLoc = editLocation.replace(/\\/g, "\\\\").replace(/&/g, "\\&");
+        if (escapedLoc) {
+            sedCmds += "if grep -q '^LOCATION:' " + path + "; then sed -i 's|^LOCATION:.*|LOCATION:" + escapedLoc + "|' " + path + "; else sed -i 's|^END:VEVENT|LOCATION:" + escapedLoc + "\\nEND:VEVENT|' " + path + "; fi";
+        }
 
         _editOutput = "";
-        editProc.command = cmdArgs;
+        editProc.command = ["sh", "-c", sedCmds];
         editProc.running = true;
     }
 
     function deleteEvent() {
-        if (!editEvent || !editEvent.filename) return;
+        if (!editEvent || !editEvent.uid) return;
+        var path = icsPath();
+        if (!path) { editError = "Cannot locate event file"; return; }
         _deleteOutput = "";
-        deleteProc.command = ["python3", root.wrapperPath, "delete",
-            "" + editEvent.calendarIndex, editEvent.filename];
+        deleteProc.command = ["rm", path];
         deleteProc.running = true;
     }
 
@@ -372,19 +385,17 @@ PluginComponent {
         stdout: SplitParser {
             onRead: data => { root._editOutput += data + "\n"; }
         }
+        stderr: SplitParser {
+            onRead: data => { root._editOutput += data + "\n"; }
+        }
         onExited: (exitCode, exitStatus) => {
-            try {
-                var json = JSON.parse(root._editOutput.trim());
-                if (json.success) {
-                    root.showEditForm = false;
-                    root.editEvent = null;
-                    root.editError = "";
-                    root.fetchEvents();
-                } else {
-                    root.editError = json.error || "Failed to save changes";
-                }
-            } catch (e) {
-                root.editError = "Failed to save changes";
+            if (exitCode === 0) {
+                root.showEditForm = false;
+                root.editEvent = null;
+                root.editError = "";
+                root.fetchEvents();
+            } else {
+                root.editError = root._editOutput.trim() || "Failed to save changes";
             }
         }
     }
@@ -395,19 +406,17 @@ PluginComponent {
         stdout: SplitParser {
             onRead: data => { root._deleteOutput += data + "\n"; }
         }
+        stderr: SplitParser {
+            onRead: data => { root._deleteOutput += data + "\n"; }
+        }
         onExited: (exitCode, exitStatus) => {
-            try {
-                var json = JSON.parse(root._deleteOutput.trim());
-                if (json.success) {
-                    root.showEditForm = false;
-                    root.editEvent = null;
-                    root.editError = "";
-                    root.fetchEvents();
-                } else {
-                    root.editError = json.error || "Failed to delete event";
-                }
-            } catch (e) {
-                root.editError = "Failed to delete event";
+            if (exitCode === 0) {
+                root.showEditForm = false;
+                root.editEvent = null;
+                root.editError = "";
+                root.fetchEvents();
+            } else {
+                root.editError = root._deleteOutput.trim() || "Failed to delete event";
             }
         }
     }
@@ -1294,7 +1303,7 @@ PluginComponent {
 
                 // Calendar name (read-only display)
                 StyledText {
-                    text: root.editEvent ? root.calendarNameForIndex(root.editEvent.calendarIndex) : ""
+                    text: root.editEvent ? root.editEvent.calendar : ""
                     font.pixelSize: Theme.fontSizeSmall
                     color: Theme.surfaceVariantText
                 }
@@ -1686,9 +1695,9 @@ PluginComponent {
                                     id: eventClickArea
                                     anchors.fill: parent
                                     hoverEnabled: true
-                                    cursorShape: modelData.filename ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                    cursorShape: modelData.uid ? Qt.PointingHandCursor : Qt.ArrowCursor
                                     onClicked: {
-                                        if (modelData.filename) root.openEditForm(modelData);
+                                        if (modelData.uid) root.openEditForm(modelData);
                                     }
                                 }
                             }
