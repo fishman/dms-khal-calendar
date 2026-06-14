@@ -234,27 +234,44 @@ PluginComponent {
     // ── Add event ───────────────────────────────────────────────────
     function pad2(n) { return ("0" + n).slice(-2); }
 
-    function formatQcalDate(d) {
-        return "" + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+    function formatKhalDate(d) {
+        return "" + d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
     }
 
-    function formatQcalTime(d) {
-        return pad2(d.getHours()) + pad2(d.getMinutes());
+    function formatKhalTime(d) {
+        return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
     }
 
     function addEvent() {
         if (!addTitle) return;
+        if (addCalendarIdx < 0 || addCalendarIdx >= calendars.length) {
+            addError = "No calendar selected";
+            return;
+        }
 
-        var eventData;
+        var calName = calendars[addCalendarIdx].name;
+        var cmd = ["khal", "new", "-a", calName,
+            "--json", "uid", "--json", "start"];
+
         if (addAllDay) {
-            eventData = formatQcalDate(addStartDate) + " " + addTitle;
+            cmd.push(formatKhalDate(addStartDate));
+            var endD = new Date(addStartDate.getTime() + 86400000);
+            cmd.push(formatKhalDate(endD));
         } else {
-            eventData = formatQcalDate(addStartDate) + " " + formatQcalTime(addStartDate) + " " + formatQcalTime(addEndDate) + " " + addTitle;
+            var startDt = formatKhalDate(addStartDate) + " " + formatKhalTime(addStartDate);
+            var endDt = formatKhalDate(addEndDate) + " " + formatKhalTime(addEndDate);
+            cmd.push(startDt);
+            cmd.push(endDt);
+        }
+
+        cmd.push(addTitle);
+
+        if (addLocation) {
+            cmd.push("--location");
+            cmd.push(addLocation);
         }
 
         _addOutput = "";
-        var cmd = ["python3", root.wrapperPath, "add", "" + addCalendarIdx, eventData];
-        if (addLocation) { cmd.push("--location"); cmd.push(addLocation); }
         addProc.command = cmd;
         addProc.running = true;
     }
@@ -265,25 +282,22 @@ PluginComponent {
         stdout: SplitParser {
             onRead: data => { root._addOutput += data + "\n"; }
         }
+        stderr: SplitParser {
+            onRead: data => { root._addOutput += data + "\n"; }
+        }
         onExited: (exitCode, exitStatus) => {
-            try {
-                var json = JSON.parse(root._addOutput.trim());
-                if (json.success) {
-                    root.addTitle = "";
-                    root.addLocation = "";
-                    root.addStartDate = new Date();
-                    var d = new Date();
-                    d.setHours(d.getHours() + 1);
-                    root.addEndDate = d;
-                    root.addError = "";
-                    root.showAddForm = false;
-                    // Refresh events after adding
-                    root.fetchEvents();
-                } else {
-                    root.addError = json.error || "Failed to add event";
-                }
-            } catch (e) {
-                root.addError = "Failed to add event";
+            if (exitCode === 0) {
+                root.addTitle = "";
+                root.addLocation = "";
+                root.addStartDate = new Date();
+                var d = new Date();
+                d.setHours(d.getHours() + 1);
+                root.addEndDate = d;
+                root.addError = "";
+                root.showAddForm = false;
+                root.fetchEvents();
+            } else {
+                root.addError = root._addOutput.trim() || "Failed to add event";
             }
         }
     }
