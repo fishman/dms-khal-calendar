@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs.Common
@@ -632,12 +633,11 @@ PluginComponent {
 
     // ── Popout panel ────────────────────────────────────────────────
     popoutContent: Component {
-        Flickable {
+        DankFlickable {
             id: popoutFlickable
             implicitHeight: Math.min(contentHeight, 640)
             contentHeight: popoutColumn.implicitHeight
             clip: true
-            flickableDirection: Flickable.VerticalFlick
 
             Column {
                 id: popoutColumn
@@ -1797,18 +1797,6 @@ PluginComponent {
                             }
                         }
                     }
-                }
-
-                // Scroll indicator
-                Rectangle {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 1
-                    y: popoutFlickable.visibleArea.yPosition * popoutFlickable.height
-                    height: Math.max(16, popoutFlickable.visibleArea.heightRatio * popoutFlickable.height)
-                    width: 3
-                    radius: 1.5
-                    color: Theme.withAlpha(Theme.surfaceText, 0.25)
-                    visible: popoutFlickable.contentHeight > popoutFlickable.height
                 }
             }
         }
