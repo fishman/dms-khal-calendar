@@ -280,13 +280,8 @@ PluginComponent {
                                 var startParts = ev.start.split(" ");
                                 if (startParts.length > 1) body = startParts[1];
                             }
-                            if (ev.location) body += (body ? "\n" : "") + ev.location;
-
-                            var notifyCmd = ["notify-send", "-i", "calendar", "-u", "normal",
-                                "-a", "qCal Calendar", ev.title || "(no title)"];
-                            if (body) notifyCmd.push(body);
-                            notifyFireProc.command = notifyCmd;
-                            notifyFireProc.running = true;
+                            if (ev.location) body += (body ? " - " : "") + ev.location;
+                            ToastService.showInfo(ev.title || "(no title)", body);
 
                             notified[key] = new Date().toISOString();
                         }
@@ -296,12 +291,6 @@ PluginComponent {
 
             pluginService.savePluginData(pluginId, "_notifiedState", JSON.stringify(notified));
         }
-    }
-
-    Process {
-        id: notifyFireProc
-        running: false
-        stdout: SplitParser { onRead: data => {} }
     }
 
     // ── Add event ───────────────────────────────────────────────────

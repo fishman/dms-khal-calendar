@@ -46,7 +46,6 @@ The plugin reads and writes events through khal against a local vdir directory. 
 
 - [khal](https://github.com/pimutils/khal)
 - [vdirsyncer](https://github.com/pimutils/vdirsyncer)
-- `notify-send` (optional, for desktop notifications)
 
 ## Setup
 
@@ -157,7 +156,7 @@ The plugin reads the event's `.ics` file from `<vdir>/<calendar>/<uid>.ics`, mod
 
 ### Notifications
 
-`khal at <now> --notstarted --json ...` checks for events starting within the notify window. Deduplication uses persisted state via `pluginService.savePluginData`. New events fire `notify-send`.
+`khal at <now> --notstarted --json ...` checks for events starting within the notify window. Deduplication uses persisted state. Sends notifications for upcoming events.
 
 ### URL opening
 
