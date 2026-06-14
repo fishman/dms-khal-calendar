@@ -9,41 +9,24 @@ PluginSettings {
     pluginId: "qcalCalendar"
 
     StyledText {
-        text: "CalDAV Account"
+        text: "Calendar Configuration"
         font.pixelSize: Theme.fontSizeLarge
         font.weight: Font.Bold
         color: Theme.surfaceText
     }
 
     StringSetting {
-        settingKey: "caldavUrl"
-        label: "CalDAV URL"
-        description: "Base URL of your CalDAV server. All calendars under this account will be discovered automatically."
-        placeholder: "https://caldav.icloud.com"
+        settingKey: "calendarFilter"
+        label: "Calendar filter"
+        description: "Comma-separated calendar names to show (empty = all). Use 'khal printcalendars' to see available names."
+        placeholder: "personal,work"
     }
 
     StringSetting {
-        settingKey: "caldavUsername"
-        label: "Username"
-        placeholder: "user@example.com"
-    }
-
-    StringSetting {
-        settingKey: "caldavPassword"
-        label: "Password"
-        description: "App-specific password for your CalDAV account"
-        placeholder: "Enter password..."
-        password: true
-    }
-
-    StyledText {
-        width: parent.width
-        text: "To use multiple CalDAV providers, edit the config file directly: <a href=\"file://" + Quickshell.env("HOME") + "/.config/qcal/config.json\">" + Quickshell.env("HOME") + "/.config/qcal/config.json</a>"
-        font.pixelSize: Theme.fontSizeSmall
-        color: Theme.surfaceVariantText
-        wrapMode: Text.WordWrap
-        linkColor: Theme.primary
-        onLinkActivated: link => Qt.openUrlExternally(link)
+        settingKey: "vdirBasePath"
+        label: "Vdir base path"
+        description: "Path to khal's vdir calendars directory (where .ics files live)."
+        placeholder: Quickshell.env("HOME") + "/.local/share/khal/calendars/"
     }
 
     StyledText {
@@ -65,7 +48,7 @@ PluginSettings {
     SliderSetting {
         settingKey: "refreshInterval"
         label: "Refresh interval (minutes)"
-        description: "How often to fetch events from the CalDAV server"
+        description: "How often to fetch events"
         minimum: 1
         maximum: 30
         defaultValue: 5
