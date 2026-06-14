@@ -1785,9 +1785,9 @@ PluginComponent {
                                             var loc = modelData.location || "";
                                             var re = /https?:\/\/[^\s<>"]+[^\s<>".,;:!?)]/g;
                                             var m;
-                                            while ((m = re.exec(desc)) !== null) urls.push(m[0]);
-                                            re.lastIndex = 0;
                                             while ((m = re.exec(loc)) !== null) urls.push(m[0]);
+                                            re.lastIndex = 0;
+                                            while ((m = re.exec(desc)) !== null) urls.push(m[0]);
                                             for (var i = 0; i < urls.length; i++) {
                                                 Quickshell.execDetached(["xdg-open", urls[i]]);
                                             }
