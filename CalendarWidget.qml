@@ -641,7 +641,7 @@ PluginComponent {
 
             Column {
                 id: popoutColumn
-                width: popoutFlickable.width
+                width: popoutFlickable.width - Theme.spacingS
                 spacing: Theme.spacingL
                 Component.onCompleted: { root.showAddForm = false; root.showEditForm = false; }
 
@@ -1782,6 +1782,17 @@ PluginComponent {
                     }
                 }
             }
+
+            // Scroll indicator
+            Rectangle {
+                anchors.right: parent.right
+                anchors.rightMargin: 1
+                y: popoutFlickable.visibleArea.yPosition * popoutFlickable.height
+                height: Math.max(16, popoutFlickable.visibleArea.heightRatio * popoutFlickable.height)
+                width: 3
+                radius: 1.5
+                color: Theme.withAlpha(Theme.surfaceText, 0.25)
+                visible: popoutFlickable.contentHeight > popoutFlickable.height
             }
         }
     }
