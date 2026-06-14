@@ -1,8 +1,8 @@
 {
   "id": "qcalCalendar",
   "name": "qCal Calendar",
-  "description": "CalDAV calendar with events, notifications, and event management",
-  "version": "1.1.0",
+  "description": "Calendar widget using khal and vdirsyncer for CalDAV sync",
+  "version": "2.0.0",
   "author": "Szabolcs Fazekas",
   "icon": "calendar_month",
   "type": "widget",
@@ -10,5 +10,5 @@
   "component": "./CalendarWidget.qml",
   "settings": "./CalendarSettings.qml",
   "permissions": ["settings_read", "settings_write", "process"],
-  "requires": ["python3"]
+  "requires": ["khal"]
 }
