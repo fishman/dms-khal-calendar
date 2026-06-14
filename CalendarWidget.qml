@@ -1780,17 +1780,12 @@ PluginComponent {
                                         onPressed: mouse => {
                                             if (mouse.button !== Qt.MiddleButton) return;
                                             mouse.accepted = true;
-                                            var urls = [];
-                                            var desc = modelData.description || "";
-                                            var loc = modelData.location || "";
                                             var re = /https?:\/\/[^\s<>"]+[^\s<>".,;:!?)]/g;
-                                            var m;
-                                            while ((m = re.exec(loc)) !== null) urls.push(m[0]);
-                                            re.lastIndex = 0;
-                                            while ((m = re.exec(desc)) !== null) urls.push(m[0]);
-                                            for (var i = 0; i < urls.length; i++) {
-                                                Quickshell.execDetached(["xdg-open", urls[i]]);
-                                            }
+                                            var loc = modelData.location || "";
+                                            var m = re.exec(loc);
+                                            if (m) { Qt.openUrlExternally(m[0]); return; }
+                                            var desc = modelData.description || "";
+                                            while ((m = re.exec(desc)) !== null) Qt.openUrlExternally(m[0]);
                                         }
                                     }
                                 }
