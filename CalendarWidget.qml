@@ -189,10 +189,10 @@ PluginComponent {
         }
     }
 
-    // ── Fetch calendars (for add form) ──────────────────────────────
+    // ── Fetch calendars (for add form and calendar name display) ────
     function fetchCalendars() {
         _calOutput = "";
-        calProc.command = ["python3", root.wrapperPath, "calendars"];
+        calProc.command = ["khal", "printcalendars"];
         calProc.running = true;
     }
 
@@ -203,12 +203,15 @@ PluginComponent {
             onRead: data => { root._calOutput += data + "\n"; }
         }
         onExited: {
-            try {
-                var json = JSON.parse(root._calOutput.trim());
-                root.calendars = json.calendars || [];
-            } catch (e) {
-                root.calendars = [];
+            var lines = root._calOutput.trim().split("\n");
+            var calList = [];
+            for (var i = 0; i < lines.length; i++) {
+                var name = lines[i].trim();
+                if (name) {
+                    calList.push({name: name});
+                }
             }
+            root.calendars = calList;
         }
     }
 
