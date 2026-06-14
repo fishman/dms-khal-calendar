@@ -641,7 +641,7 @@ PluginComponent {
 
             Column {
                 id: popoutColumn
-                width: popoutFlickable.width - Theme.spacingS
+                width: popoutFlickable.width
                 spacing: Theme.spacingL
                 Component.onCompleted: { root.showAddForm = false; root.showEditForm = false; }
 
@@ -649,1150 +649,1151 @@ PluginComponent {
                 Row {
                     width: parent.width
 
-                Column {
-                    spacing: Theme.spacingXS
+                    Column {
+                        spacing: Theme.spacingXS
 
-                    StyledText {
-                        text: "Calendar"
-                        font.pixelSize: Theme.fontSizeXLarge
-                        font.weight: Font.Bold
-                        color: Theme.surfaceText
-                    }
+                        StyledText {
+                            text: "Calendar"
+                            font.pixelSize: Theme.fontSizeXLarge
+                            font.weight: Font.Bold
+                            color: Theme.surfaceText
+                        }
 
-                    StyledText {
-                        text: root.lastUpdated ? ("Updated " + root.lastUpdated) : ""
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        visible: root.lastUpdated !== ""
-                    }
-                }
-
-                Item { width: Theme.spacingM; height: 1 }
-
-                // Refresh button
-                Rectangle {
-                    width: 28; height: 28
-                    radius: Theme.cornerRadius
-                    color: mouseRefresh.containsMouse ? Theme.withAlpha(Theme.primary, 0.2) : "transparent"
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    DankIcon { anchors.centerIn: parent; name: "refresh"; size: 16; color: Theme.primary }
-
-                    MouseArea {
-                        id: mouseRefresh; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: { root.isLoading = true; root.fetchEvents(); root.fetchCalendars(); }
-                    }
-                }
-
-                // Add event button
-                Rectangle {
-                    width: 28; height: 28
-                    radius: Theme.cornerRadius
-                    color: mouseAdd.containsMouse ? Theme.withAlpha(Theme.primary, 0.2) : "transparent"
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    StyledText {
-                        text: "+"; font.pixelSize: Theme.fontSizeLarge; font.weight: Font.Bold
-                        color: Theme.primary; anchors.centerIn: parent
-                    }
-
-                    MouseArea {
-                        id: mouseAdd; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: { root.showAddForm = !root.showAddForm; root.showEditForm = false; }
-                    }
-                }
-            }
-
-            // ── Error / loading / empty states ──────────────────────
-            StyledText {
-                text: root.errorText
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.surfaceVariantText
-                visible: root.hasError
-                width: parent.width
-                wrapMode: Text.WordWrap
-            }
-
-            StyledText {
-                text: "Loading events..."
-                font.pixelSize: Theme.fontSizeMedium
-                color: Theme.surfaceVariantText
-                visible: root.isLoading
-            }
-
-            StyledText {
-                text: "No upcoming events in the next " + root.lookAheadDays + " days."
-                color: Theme.surfaceVariantText
-                font.pixelSize: Theme.fontSizeMedium
-                visible: !root.isLoading && !root.hasError && root.events.length === 0 && !root.showAddForm
-            }
-
-            // ── Add event form ──────────────────────────────────────
-            Column {
-                width: parent.width
-                spacing: Theme.spacingS
-                visible: root.showAddForm
-
-                Row {
-                    spacing: Theme.spacingS
-                    width: parent.width
-
-                    Rectangle {
-                        width: 28; height: 28
-                        radius: Theme.cornerRadius
-                        color: addBackArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
-                        DankIcon { anchors.centerIn: parent; name: "arrow_back"; size: 14; color: Theme.primary }
-                        MouseArea {
-                            id: addBackArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: root.showAddForm = false
+                        StyledText {
+                            text: root.lastUpdated ? ("Updated " + root.lastUpdated) : ""
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.surfaceVariantText
+                            visible: root.lastUpdated !== ""
                         }
                     }
 
-                    StyledText {
-                        text: "New Event"
-                        font.pixelSize: Theme.fontSizeMedium
-                        font.weight: Font.Bold
-                        color: Theme.surfaceText
+                    Item { width: Theme.spacingM; height: 1 }
+
+                    // Refresh button
+                    Rectangle {
+                        width: 28; height: 28
+                        radius: Theme.cornerRadius
+                        color: mouseRefresh.containsMouse ? Theme.withAlpha(Theme.primary, 0.2) : "transparent"
                         anchors.verticalCenter: parent.verticalCenter
+
+                        DankIcon { anchors.centerIn: parent; name: "refresh"; size: 16; color: Theme.primary }
+
+                        MouseArea {
+                            id: mouseRefresh; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: { root.isLoading = true; root.fetchEvents(); root.fetchCalendars(); }
+                        }
+                    }
+
+                    // Add event button
+                    Rectangle {
+                        width: 28; height: 28
+                        radius: Theme.cornerRadius
+                        color: mouseAdd.containsMouse ? Theme.withAlpha(Theme.primary, 0.2) : "transparent"
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        StyledText {
+                            text: "+"; font.pixelSize: Theme.fontSizeLarge; font.weight: Font.Bold
+                            color: Theme.primary; anchors.centerIn: parent
+                        }
+
+                        MouseArea {
+                            id: mouseAdd; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: { root.showAddForm = !root.showAddForm; root.showEditForm = false; }
+                        }
                     }
                 }
 
-                // Calendar selector
+                // ── Error / loading / empty states ──────────────────────
+                StyledText {
+                    text: root.errorText
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.surfaceVariantText
+                    visible: root.hasError
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                }
+
+                StyledText {
+                    text: "Loading events..."
+                    font.pixelSize: Theme.fontSizeMedium
+                    color: Theme.surfaceVariantText
+                    visible: root.isLoading
+                }
+
+                StyledText {
+                    text: "No upcoming events in the next " + root.lookAheadDays + " days."
+                    color: Theme.surfaceVariantText
+                    font.pixelSize: Theme.fontSizeMedium
+                    visible: !root.isLoading && !root.hasError && root.events.length === 0 && !root.showAddForm
+                }
+
+                // ── Add event form ──────────────────────────────────────
                 Column {
                     width: parent.width
-                    spacing: Theme.spacingXS
-                    visible: root.calendars.length > 0
+                    spacing: Theme.spacingS
+                    visible: root.showAddForm
 
-                    StyledText {
-                        text: "Calendar:"
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
+                    Row {
+                        spacing: Theme.spacingS
+                        width: parent.width
+
+                        Rectangle {
+                            width: 28; height: 28
+                            radius: Theme.cornerRadius
+                            color: addBackArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
+                            DankIcon { anchors.centerIn: parent; name: "arrow_back"; size: 14; color: Theme.primary }
+                            MouseArea {
+                                id: addBackArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: root.showAddForm = false
+                            }
+                        }
+
+                        StyledText {
+                            text: "New Event"
+                            font.pixelSize: Theme.fontSizeMedium
+                            font.weight: Font.Bold
+                            color: Theme.surfaceText
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
                     }
 
-                    Flow {
+                    // Calendar selector
+                    Column {
                         width: parent.width
-                        spacing: Theme.spacingS
+                        spacing: Theme.spacingXS
+                        visible: root.calendars.length > 0
 
-                        Repeater {
-                            model: root.calendars
+                        StyledText {
+                            text: "Calendar:"
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.surfaceVariantText
+                        }
 
-                            Rectangle {
-                                property bool isReadOnly: modelData.readOnly === true
-                                property bool isSelected: root.addCalendarIdx === index && !isReadOnly
+                        Flow {
+                            width: parent.width
+                            spacing: Theme.spacingS
 
-                                width: calBtnRow.width + Theme.spacingM * 2
-                                height: 30
-                                radius: Theme.cornerRadius
-                                color: isSelected
+                            Repeater {
+                                model: root.calendars
+
+                                Rectangle {
+                                    property bool isReadOnly: modelData.readOnly === true
+                                    property bool isSelected: root.addCalendarIdx === index && !isReadOnly
+
+                                    width: calBtnRow.width + Theme.spacingM * 2
+                                    height: 30
+                                    radius: Theme.cornerRadius
+                                    color: isSelected
                                     ? Theme.withAlpha(Theme.primary, 0.25)
                                     : Theme.surfaceContainerHigh
-                                border.width: isSelected ? 1 : 0
-                                border.color: Theme.primary
-                                opacity: isReadOnly ? 0.5 : 1.0
+                                    border.width: isSelected ? 1 : 0
+                                    border.color: Theme.primary
+                                    opacity: isReadOnly ? 0.5 : 1.0
 
-                                Row {
-                                    id: calBtnRow
-                                    anchors.centerIn: parent
-                                    spacing: Theme.spacingXS
+                                    Row {
+                                        id: calBtnRow
+                                        anchors.centerIn: parent
+                                        spacing: Theme.spacingXS
 
-                                    DankIcon {
-                                        name: "lock"
-                                        size: 12
-                                        color: Theme.surfaceVariantText
-                                        visible: isReadOnly
-                                        anchors.verticalCenter: parent.verticalCenter
+                                        DankIcon {
+                                            name: "lock"
+                                            size: 12
+                                            color: Theme.surfaceVariantText
+                                            visible: isReadOnly
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+
+                                        StyledText {
+                                            text: modelData.name || ("Calendar " + index)
+                                            font.pixelSize: Theme.fontSizeSmall
+                                            font.weight: isSelected ? Font.Medium : Font.Normal
+                                            color: isSelected ? Theme.primary : Theme.surfaceText
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
                                     }
 
-                                    StyledText {
-                                        text: modelData.name || ("Calendar " + index)
-                                        font.pixelSize: Theme.fontSizeSmall
-                                        font.weight: isSelected ? Font.Medium : Font.Normal
-                                        color: isSelected ? Theme.primary : Theme.surfaceText
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: isReadOnly ? Qt.ArrowCursor : Qt.PointingHandCursor
-                                    onClicked: {
-                                        if (!isReadOnly) {
-                                            root.addCalendarIdx = index;
-                                            root.addError = "";
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: isReadOnly ? Qt.ArrowCursor : Qt.PointingHandCursor
+                                        onClicked: {
+                                            if (!isReadOnly) {
+                                                root.addCalendarIdx = index;
+                                                root.addError = "";
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                }
 
-                // Title
-                TextInput {
-                    width: parent.width
-                    height: 32
-                    text: root.addTitle
-                    color: Theme.surfaceText
-                    font.pixelSize: Theme.fontSizeMedium
-                    clip: true
-                    onTextChanged: root.addTitle = text
-
-                    Rectangle {
-                        anchors.fill: parent
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Theme.withAlpha(Theme.surfaceText, 0.3)
-                        radius: Theme.cornerRadius
-                        z: -1
-                    }
-
-                    Text {
-                        text: "Event title"
-                        color: Theme.withAlpha(Theme.surfaceText, 0.3)
-                        font.pixelSize: Theme.fontSizeMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.spacingS
-                        visible: root.addTitle === ""
-                    }
-
-                    leftPadding: Theme.spacingS
-                    verticalAlignment: TextInput.AlignVCenter
-                }
-
-                // Location
-                TextInput {
-                    width: parent.width
-                    height: 32
-                    text: root.addLocation
-                    color: Theme.surfaceText
-                    font.pixelSize: Theme.fontSizeMedium
-                    clip: true
-                    onTextChanged: root.addLocation = text
-
-                    Rectangle {
-                        anchors.fill: parent
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Theme.withAlpha(Theme.surfaceText, 0.3)
-                        radius: Theme.cornerRadius
-                        z: -1
-                    }
-
-                    Text {
-                        text: "Location (optional)"
-                        color: Theme.withAlpha(Theme.surfaceText, 0.3)
-                        font.pixelSize: Theme.fontSizeMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.spacingS
-                        visible: root.addLocation === ""
-                    }
-
-                    leftPadding: Theme.spacingS
-                    verticalAlignment: TextInput.AlignVCenter
-                }
-
-                // ── Calendar grid date picker ──────────────────────
-                Column {
-                    width: parent.width
-                    spacing: Theme.spacingXS
-
-                    // Month/year navigation header
-                    Row {
+                    // Title
+                    TextInput {
                         width: parent.width
-                        height: 28
+                        height: 32
+                        text: root.addTitle
+                        color: Theme.surfaceText
+                        font.pixelSize: Theme.fontSizeMedium
+                        clip: true
+                        onTextChanged: root.addTitle = text
 
                         Rectangle {
-                            width: 28; height: 28
+                            anchors.fill: parent
+                            color: "transparent"
+                            border.width: 1
+                            border.color: Theme.withAlpha(Theme.surfaceText, 0.3)
                             radius: Theme.cornerRadius
-                            color: prevMonthArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
-
-                            DankIcon {
-                                anchors.centerIn: parent
-                                name: "chevron_left"
-                                size: 14
-                                color: Theme.primary
-                            }
-
-                            MouseArea {
-                                id: prevMonthArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var d = new Date(root.addStartDate);
-                                    d.setMonth(d.getMonth() - 1);
-                                    root.addStartDate = d;
-                                }
-                            }
+                            z: -1
                         }
 
-                        StyledText {
-                            width: parent.width - 56
-                            height: 28
-                            text: root.addStartDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                        Text {
+                            text: "Event title"
+                            color: Theme.withAlpha(Theme.surfaceText, 0.3)
                             font.pixelSize: Theme.fontSizeMedium
-                            font.weight: Font.Medium
-                            color: Theme.surfaceText
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: Theme.spacingS
+                            visible: root.addTitle === ""
                         }
+
+                        leftPadding: Theme.spacingS
+                        verticalAlignment: TextInput.AlignVCenter
+                    }
+
+                    // Location
+                    TextInput {
+                        width: parent.width
+                        height: 32
+                        text: root.addLocation
+                        color: Theme.surfaceText
+                        font.pixelSize: Theme.fontSizeMedium
+                        clip: true
+                        onTextChanged: root.addLocation = text
 
                         Rectangle {
-                            width: 28; height: 28
+                            anchors.fill: parent
+                            color: "transparent"
+                            border.width: 1
+                            border.color: Theme.withAlpha(Theme.surfaceText, 0.3)
                             radius: Theme.cornerRadius
-                            color: nextMonthArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
-
-                            DankIcon {
-                                anchors.centerIn: parent
-                                name: "chevron_right"
-                                size: 14
-                                color: Theme.primary
-                            }
-
-                            MouseArea {
-                                id: nextMonthArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var d = new Date(root.addStartDate);
-                                    d.setMonth(d.getMonth() + 1);
-                                    root.addStartDate = d;
-                                }
-                            }
+                            z: -1
                         }
+
+                        Text {
+                            text: "Location (optional)"
+                            color: Theme.withAlpha(Theme.surfaceText, 0.3)
+                            font.pixelSize: Theme.fontSizeMedium
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: Theme.spacingS
+                            visible: root.addLocation === ""
+                        }
+
+                        leftPadding: Theme.spacingS
+                        verticalAlignment: TextInput.AlignVCenter
                     }
 
-                    // Day-of-week headers
-                    Row {
+                    // ── Calendar grid date picker ──────────────────────
+                    Column {
                         width: parent.width
-                        height: 18
+                        spacing: Theme.spacingXS
 
-                        Repeater {
-                            model: {
-                                var days = [];
-                                var loc = Qt.locale();
-                                var qtFirst = loc.firstDayOfWeek;
-                                for (var i = 0; i < 7; ++i) {
-                                    var qtDay = ((qtFirst - 1 + i) % 7) + 1;
-                                    days.push(loc.dayName(qtDay, Locale.ShortFormat));
-                                }
-                                return days;
-                            }
+                        // Month/year navigation header
+                        Row {
+                            width: parent.width
+                            height: 28
 
                             Rectangle {
-                                width: parent.width / 7
-                                height: 18
-                                color: "transparent"
+                                width: 28; height: 28
+                                radius: Theme.cornerRadius
+                                color: prevMonthArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
 
-                                StyledText {
+                                DankIcon {
                                     anchors.centerIn: parent
-                                    text: modelData
-                                    font.pixelSize: 10
-                                    color: Theme.withAlpha(Theme.surfaceText, 0.6)
-                                    font.weight: Font.Medium
-                                }
-                            }
-                        }
-                    }
-
-                    // 6x7 calendar grid
-                    Grid {
-                        id: datePickerGrid
-                        width: parent.width
-                        columns: 7
-                        rows: 6
-
-                        property int displayMonth: root.addStartDate.getMonth()
-                        property int displayYear: root.addStartDate.getFullYear()
-
-                        property date firstDay: {
-                            var firstOfMonth = new Date(displayYear, displayMonth, 1);
-                            var loc = Qt.locale();
-                            var jsFirst = (loc.firstDayOfWeek) % 7;
-                            var dow = firstOfMonth.getDay();
-                            var diff = (dow - jsFirst + 7) % 7;
-                            var d = new Date(firstOfMonth);
-                            d.setDate(d.getDate() - diff);
-                            return d;
-                        }
-
-                        Repeater {
-                            model: 42
-
-                            Rectangle {
-                                property date dayDate: {
-                                    var d = new Date(datePickerGrid.firstDay);
-                                    d.setDate(d.getDate() + index);
-                                    return d;
-                                }
-                                property bool isCurrentMonth: dayDate.getMonth() === datePickerGrid.displayMonth
-                                property bool isToday: dayDate.toDateString() === new Date().toDateString()
-                                property bool isSelected: dayDate.toDateString() === root.addStartDate.toDateString()
-
-                                width: datePickerGrid.width / 7
-                                height: 28
-                                color: "transparent"
-
-                                Rectangle {
-                                    anchors.centerIn: parent
-                                    width: 24; height: 24
-                                    radius: 12
-                                    color: isSelected ? Theme.primary
-                                         : isToday ? Theme.withAlpha(Theme.primary, 0.12)
-                                         : dayClickArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.08)
-                                         : "transparent"
-
-                                    StyledText {
-                                        anchors.centerIn: parent
-                                        text: dayDate.getDate()
-                                        font.pixelSize: 11
-                                        color: isSelected ? "#ffffff"
-                                             : isToday ? Theme.primary
-                                             : isCurrentMonth ? Theme.surfaceText
-                                             : Theme.withAlpha(Theme.surfaceText, 0.35)
-                                        font.weight: (isToday || isSelected) ? Font.Medium : Font.Normal
-                                    }
+                                    name: "chevron_left"
+                                    size: 14
+                                    color: Theme.primary
                                 }
 
                                 MouseArea {
-                                    id: dayClickArea
+                                    id: prevMonthArea
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
-                                        var d = new Date(dayDate);
-                                        // Preserve the time from the current start date
-                                        d.setHours(root.addStartDate.getHours());
-                                        d.setMinutes(root.addStartDate.getMinutes());
+                                        var d = new Date(root.addStartDate);
+                                        d.setMonth(d.getMonth() - 1);
                                         root.addStartDate = d;
-                                        // Also update end date to same day
-                                        var e = new Date(root.addEndDate);
-                                        e.setFullYear(d.getFullYear());
-                                        e.setMonth(d.getMonth());
-                                        e.setDate(d.getDate());
-                                        root.addEndDate = e;
+                                    }
+                                }
+                            }
+
+                            StyledText {
+                                width: parent.width - 56
+                                height: 28
+                                text: root.addStartDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                                font.pixelSize: Theme.fontSizeMedium
+                                font.weight: Font.Medium
+                                color: Theme.surfaceText
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            Rectangle {
+                                width: 28; height: 28
+                                radius: Theme.cornerRadius
+                                color: nextMonthArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
+
+                                DankIcon {
+                                    anchors.centerIn: parent
+                                    name: "chevron_right"
+                                    size: 14
+                                    color: Theme.primary
+                                }
+
+                                MouseArea {
+                                    id: nextMonthArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        var d = new Date(root.addStartDate);
+                                        d.setMonth(d.getMonth() + 1);
+                                        root.addStartDate = d;
                                     }
                                 }
                             }
                         }
-                    }
 
-                    // All-day toggle
-                    Row {
-                        spacing: Theme.spacingS
-                        anchors.horizontalCenter: parent.horizontalCenter
+                        // Day-of-week headers
+                        Row {
+                            width: parent.width
+                            height: 18
 
-                        Rectangle {
-                            width: alldayLabel.width + Theme.spacingM * 2
-                            height: 28
-                            radius: Theme.cornerRadius
-                            color: root.addAllDay
+                            Repeater {
+                                model: {
+                                    var days = [];
+                                    var loc = Qt.locale();
+                                    var qtFirst = loc.firstDayOfWeek;
+                                    for (var i = 0; i < 7; ++i) {
+                                        var qtDay = ((qtFirst - 1 + i) % 7) + 1;
+                                        days.push(loc.dayName(qtDay, Locale.ShortFormat));
+                                    }
+                                    return days;
+                                }
+
+                                Rectangle {
+                                    width: parent.width / 7
+                                    height: 18
+                                    color: "transparent"
+
+                                    StyledText {
+                                        anchors.centerIn: parent
+                                        text: modelData
+                                        font.pixelSize: 10
+                                        color: Theme.withAlpha(Theme.surfaceText, 0.6)
+                                        font.weight: Font.Medium
+                                    }
+                                }
+                            }
+                        }
+
+                        // 6x7 calendar grid
+                        Grid {
+                            id: datePickerGrid
+                            width: parent.width
+                            columns: 7
+                            rows: 6
+
+                            property int displayMonth: root.addStartDate.getMonth()
+                            property int displayYear: root.addStartDate.getFullYear()
+
+                            property date firstDay: {
+                                var firstOfMonth = new Date(displayYear, displayMonth, 1);
+                                var loc = Qt.locale();
+                                var jsFirst = (loc.firstDayOfWeek) % 7;
+                                var dow = firstOfMonth.getDay();
+                                var diff = (dow - jsFirst + 7) % 7;
+                                var d = new Date(firstOfMonth);
+                                d.setDate(d.getDate() - diff);
+                                return d;
+                            }
+
+                            Repeater {
+                                model: 42
+
+                                Rectangle {
+                                    property date dayDate: {
+                                        var d = new Date(datePickerGrid.firstDay);
+                                        d.setDate(d.getDate() + index);
+                                        return d;
+                                    }
+                                    property bool isCurrentMonth: dayDate.getMonth() === datePickerGrid.displayMonth
+                                    property bool isToday: dayDate.toDateString() === new Date().toDateString()
+                                    property bool isSelected: dayDate.toDateString() === root.addStartDate.toDateString()
+
+                                    width: datePickerGrid.width / 7
+                                    height: 28
+                                    color: "transparent"
+
+                                    Rectangle {
+                                        anchors.centerIn: parent
+                                        width: 24; height: 24
+                                        radius: 12
+                                        color: isSelected ? Theme.primary
+                                        : isToday ? Theme.withAlpha(Theme.primary, 0.12)
+                                        : dayClickArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.08)
+                                        : "transparent"
+
+                                        StyledText {
+                                            anchors.centerIn: parent
+                                            text: dayDate.getDate()
+                                            font.pixelSize: 11
+                                            color: isSelected ? "#ffffff"
+                                            : isToday ? Theme.primary
+                                            : isCurrentMonth ? Theme.surfaceText
+                                            : Theme.withAlpha(Theme.surfaceText, 0.35)
+                                            font.weight: (isToday || isSelected) ? Font.Medium : Font.Normal
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: dayClickArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            var d = new Date(dayDate);
+                                            // Preserve the time from the current start date
+                                            d.setHours(root.addStartDate.getHours());
+                                            d.setMinutes(root.addStartDate.getMinutes());
+                                            root.addStartDate = d;
+                                            // Also update end date to same day
+                                            var e = new Date(root.addEndDate);
+                                            e.setFullYear(d.getFullYear());
+                                            e.setMonth(d.getMonth());
+                                            e.setDate(d.getDate());
+                                            root.addEndDate = e;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // All-day toggle
+                        Row {
+                            spacing: Theme.spacingS
+                            anchors.horizontalCenter: parent.horizontalCenter
+
+                            Rectangle {
+                                width: alldayLabel.width + Theme.spacingM * 2
+                                height: 28
+                                radius: Theme.cornerRadius
+                                color: root.addAllDay
                                 ? Theme.withAlpha(Theme.primary, 0.2)
                                 : Theme.surfaceContainerHigh
 
-                            StyledText {
-                                id: alldayLabel
-                                text: "All day"
+                                StyledText {
+                                    id: alldayLabel
+                                    text: "All day"
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    color: root.addAllDay ? Theme.primary : Theme.surfaceVariantText
+                                    anchors.centerIn: parent
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.addAllDay = !root.addAllDay
+                                }
+                            }
+                        }
+                    }
+
+                    // Start/End time picker with editable fields
+                    Row {
+                        spacing: Theme.spacingXS
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: !root.addAllDay
+
+                        property string startHH: ("0" + root.addStartDate.getHours()).slice(-2)
+                        property string startMM: ("0" + root.addStartDate.getMinutes()).slice(-2)
+                        property string endHH: ("0" + root.addEndDate.getHours()).slice(-2)
+                        property string endMM: ("0" + root.addEndDate.getMinutes()).slice(-2)
+
+                        // Reusable helper: clamp + apply typed value
+                        function applyTime(target, field, text) {
+                            var val = parseInt(text);
+                            if (isNaN(val)) return;
+                            var d = new Date(target === "start" ? root.addStartDate : root.addEndDate);
+                            if (field === "h") d.setHours(Math.max(0, Math.min(23, val)));
+                            else d.setMinutes(Math.max(0, Math.min(59, val)));
+                            if (target === "start") root.addStartDate = d;
+                            else root.addEndDate = d;
+                        }
+
+                        StyledText {
+                            text: "Start"
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.surfaceVariantText
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        // Start hour
+                        Column {
+                            spacing: 2
+                            DankActionButton {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20
+                                iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
+                                onClicked: root.addStartDate = new Date(root.addStartDate.getTime() + 3600000)
+                            }
+                            TextInput {
+                                id: startHourInput
+                                width: 28; height: 20
+                                horizontalAlignment: TextInput.AlignHCenter
+                                verticalAlignment: TextInput.AlignVCenter
+                                text: parent.parent.startHH
                                 font.pixelSize: Theme.fontSizeSmall
-                                color: root.addAllDay ? Theme.primary : Theme.surfaceVariantText
-                                anchors.centerIn: parent
+                                font.family: "monospace"
+                                color: Theme.surfaceText
+                                maximumLength: 2
+                                inputMethodHints: Qt.ImhDigitsOnly
+                                selectByMouse: true
+                                validator: IntValidator { bottom: 0; top: 23 }
+                                onEditingFinished: parent.parent.applyTime("start", "h", text)
+                                onActiveFocusChanged: if (activeFocus) selectAll()
+                                Keys.onTabPressed: startMinInput.forceActiveFocus()
+                                onTextChanged: if (activeFocus && text.length === 2) startMinInput.forceActiveFocus()
                             }
+                            DankActionButton {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20
+                                iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
+                                onClicked: root.addStartDate = new Date(root.addStartDate.getTime() - 3600000)
+                            }
+                        }
 
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.addAllDay = !root.addAllDay
+                        StyledText {
+                            text: ":"
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.surfaceText
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        // Start minute
+                        Column {
+                            spacing: 2
+                            DankActionButton {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20
+                                iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
+                                onClicked: root.addStartDate = new Date(root.addStartDate.getTime() + 300000)
+                            }
+                            TextInput {
+                                id: startMinInput
+                                width: 28; height: 20
+                                horizontalAlignment: TextInput.AlignHCenter
+                                verticalAlignment: TextInput.AlignVCenter
+                                text: parent.parent.startMM
+                                font.pixelSize: Theme.fontSizeSmall
+                                font.family: "monospace"
+                                color: Theme.surfaceText
+                                maximumLength: 2
+                                inputMethodHints: Qt.ImhDigitsOnly
+                                selectByMouse: true
+                                validator: IntValidator { bottom: 0; top: 59 }
+                                onEditingFinished: parent.parent.applyTime("start", "m", text)
+                                onActiveFocusChanged: if (activeFocus) selectAll()
+                                Keys.onTabPressed: endHourInput.forceActiveFocus()
+                                onTextChanged: if (activeFocus && text.length === 2) endHourInput.forceActiveFocus()
+                            }
+                            DankActionButton {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20
+                                iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
+                                onClicked: root.addStartDate = new Date(root.addStartDate.getTime() - 300000)
+                            }
+                        }
+
+                        Item { width: Theme.spacingS; height: 1 }
+
+                        StyledText {
+                            text: "End"
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.surfaceVariantText
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        // End hour
+                        Column {
+                            spacing: 2
+                            DankActionButton {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20
+                                iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
+                                onClicked: root.addEndDate = new Date(root.addEndDate.getTime() + 3600000)
+                            }
+                            TextInput {
+                                id: endHourInput
+                                width: 28; height: 20
+                                horizontalAlignment: TextInput.AlignHCenter
+                                verticalAlignment: TextInput.AlignVCenter
+                                text: parent.parent.endHH
+                                font.pixelSize: Theme.fontSizeSmall
+                                font.family: "monospace"
+                                color: Theme.surfaceText
+                                maximumLength: 2
+                                inputMethodHints: Qt.ImhDigitsOnly
+                                selectByMouse: true
+                                validator: IntValidator { bottom: 0; top: 23 }
+                                onEditingFinished: parent.parent.applyTime("end", "h", text)
+                                onActiveFocusChanged: if (activeFocus) selectAll()
+                                Keys.onTabPressed: endMinInput.forceActiveFocus()
+                                onTextChanged: if (activeFocus && text.length === 2) endMinInput.forceActiveFocus()
+                            }
+                            DankActionButton {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20
+                                iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
+                                onClicked: root.addEndDate = new Date(root.addEndDate.getTime() - 3600000)
+                            }
+                        }
+
+                        StyledText {
+                            text: ":"
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.surfaceText
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        // End minute
+                        Column {
+                            spacing: 2
+                            DankActionButton {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20
+                                iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
+                                onClicked: root.addEndDate = new Date(root.addEndDate.getTime() + 300000)
+                            }
+                            TextInput {
+                                id: endMinInput
+                                width: 28; height: 20
+                                horizontalAlignment: TextInput.AlignHCenter
+                                verticalAlignment: TextInput.AlignVCenter
+                                text: parent.parent.endMM
+                                font.pixelSize: Theme.fontSizeSmall
+                                font.family: "monospace"
+                                color: Theme.surfaceText
+                                maximumLength: 2
+                                inputMethodHints: Qt.ImhDigitsOnly
+                                selectByMouse: true
+                                validator: IntValidator { bottom: 0; top: 59 }
+                                onEditingFinished: parent.parent.applyTime("end", "m", text)
+                                onActiveFocusChanged: if (activeFocus) selectAll()
+                                Keys.onTabPressed: event.accepted = true
+                            }
+                            DankActionButton {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20
+                                iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
+                                onClicked: root.addEndDate = new Date(root.addEndDate.getTime() - 300000)
                             }
                         }
                     }
-                }
 
-                // Start/End time picker with editable fields
-                Row {
-                    spacing: Theme.spacingXS
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    visible: !root.addAllDay
-
-                    property string startHH: ("0" + root.addStartDate.getHours()).slice(-2)
-                    property string startMM: ("0" + root.addStartDate.getMinutes()).slice(-2)
-                    property string endHH: ("0" + root.addEndDate.getHours()).slice(-2)
-                    property string endMM: ("0" + root.addEndDate.getMinutes()).slice(-2)
-
-                    // Reusable helper: clamp + apply typed value
-                    function applyTime(target, field, text) {
-                        var val = parseInt(text);
-                        if (isNaN(val)) return;
-                        var d = new Date(target === "start" ? root.addStartDate : root.addEndDate);
-                        if (field === "h") d.setHours(Math.max(0, Math.min(23, val)));
-                        else d.setMinutes(Math.max(0, Math.min(59, val)));
-                        if (target === "start") root.addStartDate = d;
-                        else root.addEndDate = d;
-                    }
-
+                    // Add error message
                     StyledText {
-                        text: "Start"
+                        text: root.addError
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        anchors.verticalCenter: parent.verticalCenter
+                        color: "#ff6b6b"
+                        visible: root.addError !== ""
+                        width: parent.width
+                        wrapMode: Text.WordWrap
                     }
 
-                    // Start hour
-                    Column {
-                        spacing: 2
-                        DankActionButton {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20
-                            iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
-                            onClicked: root.addStartDate = new Date(root.addStartDate.getTime() + 3600000)
-                        }
-                        TextInput {
-                            id: startHourInput
-                            width: 28; height: 20
-                            horizontalAlignment: TextInput.AlignHCenter
-                            verticalAlignment: TextInput.AlignVCenter
-                            text: parent.parent.startHH
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.family: "monospace"
-                            color: Theme.surfaceText
-                            maximumLength: 2
-                            inputMethodHints: Qt.ImhDigitsOnly
-                            selectByMouse: true
-                            validator: IntValidator { bottom: 0; top: 23 }
-                            onEditingFinished: parent.parent.applyTime("start", "h", text)
-                            onActiveFocusChanged: if (activeFocus) selectAll()
-                            Keys.onTabPressed: startMinInput.forceActiveFocus()
-                            onTextChanged: if (activeFocus && text.length === 2) startMinInput.forceActiveFocus()
-                        }
-                        DankActionButton {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20
-                            iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
-                            onClicked: root.addStartDate = new Date(root.addStartDate.getTime() - 3600000)
-                        }
-                    }
-
-                    StyledText {
-                        text: ":"
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceText
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    // Start minute
-                    Column {
-                        spacing: 2
-                        DankActionButton {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20
-                            iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
-                            onClicked: root.addStartDate = new Date(root.addStartDate.getTime() + 300000)
-                        }
-                        TextInput {
-                            id: startMinInput
-                            width: 28; height: 20
-                            horizontalAlignment: TextInput.AlignHCenter
-                            verticalAlignment: TextInput.AlignVCenter
-                            text: parent.parent.startMM
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.family: "monospace"
-                            color: Theme.surfaceText
-                            maximumLength: 2
-                            inputMethodHints: Qt.ImhDigitsOnly
-                            selectByMouse: true
-                            validator: IntValidator { bottom: 0; top: 59 }
-                            onEditingFinished: parent.parent.applyTime("start", "m", text)
-                            onActiveFocusChanged: if (activeFocus) selectAll()
-                            Keys.onTabPressed: endHourInput.forceActiveFocus()
-                            onTextChanged: if (activeFocus && text.length === 2) endHourInput.forceActiveFocus()
-                        }
-                        DankActionButton {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20
-                            iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
-                            onClicked: root.addStartDate = new Date(root.addStartDate.getTime() - 300000)
-                        }
-                    }
-
-                    Item { width: Theme.spacingS; height: 1 }
-
-                    StyledText {
-                        text: "End"
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    // End hour
-                    Column {
-                        spacing: 2
-                        DankActionButton {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20
-                            iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
-                            onClicked: root.addEndDate = new Date(root.addEndDate.getTime() + 3600000)
-                        }
-                        TextInput {
-                            id: endHourInput
-                            width: 28; height: 20
-                            horizontalAlignment: TextInput.AlignHCenter
-                            verticalAlignment: TextInput.AlignVCenter
-                            text: parent.parent.endHH
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.family: "monospace"
-                            color: Theme.surfaceText
-                            maximumLength: 2
-                            inputMethodHints: Qt.ImhDigitsOnly
-                            selectByMouse: true
-                            validator: IntValidator { bottom: 0; top: 23 }
-                            onEditingFinished: parent.parent.applyTime("end", "h", text)
-                            onActiveFocusChanged: if (activeFocus) selectAll()
-                            Keys.onTabPressed: endMinInput.forceActiveFocus()
-                            onTextChanged: if (activeFocus && text.length === 2) endMinInput.forceActiveFocus()
-                        }
-                        DankActionButton {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20
-                            iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
-                            onClicked: root.addEndDate = new Date(root.addEndDate.getTime() - 3600000)
-                        }
-                    }
-
-                    StyledText {
-                        text: ":"
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceText
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    // End minute
-                    Column {
-                        spacing: 2
-                        DankActionButton {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20
-                            iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
-                            onClicked: root.addEndDate = new Date(root.addEndDate.getTime() + 300000)
-                        }
-                        TextInput {
-                            id: endMinInput
-                            width: 28; height: 20
-                            horizontalAlignment: TextInput.AlignHCenter
-                            verticalAlignment: TextInput.AlignVCenter
-                            text: parent.parent.endMM
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.family: "monospace"
-                            color: Theme.surfaceText
-                            maximumLength: 2
-                            inputMethodHints: Qt.ImhDigitsOnly
-                            selectByMouse: true
-                            validator: IntValidator { bottom: 0; top: 59 }
-                            onEditingFinished: parent.parent.applyTime("end", "m", text)
-                            onActiveFocusChanged: if (activeFocus) selectAll()
-                            Keys.onTabPressed: event.accepted = true
-                        }
-                        DankActionButton {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20
-                            iconColor: Theme.withAlpha(Theme.surfaceText, 0.5)
-                            onClicked: root.addEndDate = new Date(root.addEndDate.getTime() - 300000)
-                        }
-                    }
-                }
-
-                // Add error message
-                StyledText {
-                    text: root.addError
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: "#ff6b6b"
-                    visible: root.addError !== ""
-                    width: parent.width
-                    wrapMode: Text.WordWrap
-                }
-
-                // Submit button
-                Rectangle {
-                    width: 80
-                    height: 32
-                    radius: Theme.cornerRadius
-                    color: mouseSubmit.containsMouse ? Theme.withAlpha(Theme.primary, 0.3) : Theme.primary
-
-                    StyledText {
-                        text: "Add"
-                        font.pixelSize: Theme.fontSizeMedium
-                        font.weight: Font.Medium
-                        color: "#ffffff"
-                        anchors.centerIn: parent
-                    }
-
-                    MouseArea {
-                        id: mouseSubmit
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.addEvent()
-                    }
-                }
-            }
-
-            // ── Edit event form ───────────────────────────────────────
-            Column {
-                width: parent.width
-                spacing: Theme.spacingS
-                visible: root.showEditForm && root.editEvent !== null
-
-                // Header with back button
-                Row {
-                    spacing: Theme.spacingS
-                    width: parent.width
-
+                    // Submit button
                     Rectangle {
-                        width: 28; height: 28
+                        width: 80
+                        height: 32
                         radius: Theme.cornerRadius
-                        color: editBackArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
+                        color: mouseSubmit.containsMouse ? Theme.withAlpha(Theme.primary, 0.3) : Theme.primary
 
-                        DankIcon {
+                        StyledText {
+                            text: "Add"
+                            font.pixelSize: Theme.fontSizeMedium
+                            font.weight: Font.Medium
+                            color: "#ffffff"
                             anchors.centerIn: parent
-                            name: "arrow_back"
-                            size: 14
-                            color: Theme.primary
                         }
 
                         MouseArea {
-                            id: editBackArea
+                            id: mouseSubmit
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: { root.showEditForm = false; root.editEvent = null; }
+                            onClicked: root.addEvent()
                         }
                     }
-
-                    StyledText {
-                        text: "Edit Event"
-                        font.pixelSize: Theme.fontSizeMedium
-                        font.weight: Font.Bold
-                        color: Theme.surfaceText
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
                 }
 
-                // Calendar name (read-only display)
-                StyledText {
-                    text: root.editEvent ? root.editEvent.calendar : ""
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.surfaceVariantText
-                }
-
-                // Title
-                TextInput {
-                    width: parent.width
-                    height: 32
-                    text: root.editTitle
-                    color: Theme.surfaceText
-                    font.pixelSize: Theme.fontSizeMedium
-                    clip: true
-                    onTextChanged: root.editTitle = text
-
-                    Rectangle {
-                        anchors.fill: parent
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Theme.withAlpha(Theme.surfaceText, 0.3)
-                        radius: Theme.cornerRadius
-                        z: -1
-                    }
-
-                    leftPadding: Theme.spacingS
-                    verticalAlignment: TextInput.AlignVCenter
-                }
-
-                // Location
-                TextInput {
-                    width: parent.width
-                    height: 32
-                    text: root.editLocation
-                    color: Theme.surfaceText
-                    font.pixelSize: Theme.fontSizeMedium
-                    clip: true
-                    onTextChanged: root.editLocation = text
-
-                    Rectangle {
-                        anchors.fill: parent
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Theme.withAlpha(Theme.surfaceText, 0.3)
-                        radius: Theme.cornerRadius
-                        z: -1
-                    }
-
-                    Text {
-                        text: "Location (optional)"
-                        color: Theme.withAlpha(Theme.surfaceText, 0.3)
-                        font.pixelSize: Theme.fontSizeMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.spacingS
-                        visible: root.editLocation === ""
-                    }
-
-                    leftPadding: Theme.spacingS
-                    verticalAlignment: TextInput.AlignVCenter
-                }
-
-                // Calendar grid for edit
+                // ── Edit event form ───────────────────────────────────────
                 Column {
                     width: parent.width
-                    spacing: Theme.spacingXS
+                    spacing: Theme.spacingS
+                    visible: root.showEditForm && root.editEvent !== null
 
+                    // Header with back button
                     Row {
+                        spacing: Theme.spacingS
                         width: parent.width
-                        height: 28
 
                         Rectangle {
                             width: 28; height: 28
                             radius: Theme.cornerRadius
-                            color: editPrevMonth.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
-                            DankIcon { anchors.centerIn: parent; name: "chevron_left"; size: 14; color: Theme.primary }
+                            color: editBackArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
+
+                            DankIcon {
+                                anchors.centerIn: parent
+                                name: "arrow_back"
+                                size: 14
+                                color: Theme.primary
+                            }
+
                             MouseArea {
-                                id: editPrevMonth; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: { var d = new Date(root.editStartDate); d.setMonth(d.getMonth() - 1); root.editStartDate = d; }
+                                id: editBackArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: { root.showEditForm = false; root.editEvent = null; }
                             }
                         }
 
                         StyledText {
-                            width: parent.width - 56; height: 28
-                            text: root.editStartDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
-                            font.pixelSize: Theme.fontSizeMedium; font.weight: Font.Medium
-                            color: Theme.surfaceText
-                            horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                        }
-
-                        Rectangle {
-                            width: 28; height: 28
-                            radius: Theme.cornerRadius
-                            color: editNextMonth.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
-                            DankIcon { anchors.centerIn: parent; name: "chevron_right"; size: 14; color: Theme.primary }
-                            MouseArea {
-                                id: editNextMonth; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: { var d = new Date(root.editStartDate); d.setMonth(d.getMonth() + 1); root.editStartDate = d; }
-                            }
-                        }
-                    }
-
-                    Row {
-                        width: parent.width; height: 18
-                        Repeater {
-                            model: {
-                                var days = []; var loc = Qt.locale(); var qtFirst = loc.firstDayOfWeek;
-                                for (var i = 0; i < 7; ++i) { var qtDay = ((qtFirst - 1 + i) % 7) + 1; days.push(loc.dayName(qtDay, Locale.ShortFormat)); }
-                                return days;
-                            }
-                            Rectangle {
-                                width: parent.width / 7; height: 18; color: "transparent"
-                                StyledText { anchors.centerIn: parent; text: modelData; font.pixelSize: 10; color: Theme.withAlpha(Theme.surfaceText, 0.6); font.weight: Font.Medium }
-                            }
-                        }
-                    }
-
-                    Grid {
-                        id: editDateGrid
-                        width: parent.width; columns: 7; rows: 6
-
-                        property int displayMonth: root.editStartDate.getMonth()
-                        property int displayYear: root.editStartDate.getFullYear()
-                        property date firstDay: {
-                            var firstOfMonth = new Date(displayYear, displayMonth, 1);
-                            var jsFirst = (Qt.locale().firstDayOfWeek) % 7;
-                            var dow = firstOfMonth.getDay();
-                            var diff = (dow - jsFirst + 7) % 7;
-                            var d = new Date(firstOfMonth); d.setDate(d.getDate() - diff); return d;
-                        }
-
-                        Repeater {
-                            model: 42
-                            Rectangle {
-                                property date dayDate: { var d = new Date(editDateGrid.firstDay); d.setDate(d.getDate() + index); return d; }
-                                property bool isCurrentMonth: dayDate.getMonth() === editDateGrid.displayMonth
-                                property bool isToday: dayDate.toDateString() === new Date().toDateString()
-                                property bool isSelected: dayDate.toDateString() === root.editStartDate.toDateString()
-
-                                width: editDateGrid.width / 7; height: 28; color: "transparent"
-
-                                Rectangle {
-                                    anchors.centerIn: parent; width: 24; height: 24; radius: 12
-                                    color: isSelected ? Theme.primary : isToday ? Theme.withAlpha(Theme.primary, 0.12) : editDayArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.08) : "transparent"
-                                    StyledText {
-                                        anchors.centerIn: parent; text: dayDate.getDate(); font.pixelSize: 11
-                                        color: isSelected ? "#ffffff" : isToday ? Theme.primary : isCurrentMonth ? Theme.surfaceText : Theme.withAlpha(Theme.surfaceText, 0.35)
-                                        font.weight: (isToday || isSelected) ? Font.Medium : Font.Normal
-                                    }
-                                }
-                                MouseArea {
-                                    id: editDayArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        var d = new Date(dayDate);
-                                        d.setHours(root.editStartDate.getHours()); d.setMinutes(root.editStartDate.getMinutes());
-                                        root.editStartDate = d;
-                                        var e = new Date(root.editEndDate);
-                                        e.setFullYear(d.getFullYear()); e.setMonth(d.getMonth()); e.setDate(d.getDate());
-                                        root.editEndDate = e;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // All-day toggle
-                    Row {
-                        spacing: Theme.spacingS
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        Rectangle {
-                            width: editAlldayLabel.width + Theme.spacingM * 2; height: 28
-                            radius: Theme.cornerRadius
-                            color: root.editAllDay ? Theme.withAlpha(Theme.primary, 0.2) : Theme.surfaceContainerHigh
-                            StyledText { id: editAlldayLabel; text: "All day"; font.pixelSize: Theme.fontSizeSmall; color: root.editAllDay ? Theme.primary : Theme.surfaceVariantText; anchors.centerIn: parent }
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editAllDay = !root.editAllDay }
-                        }
-                    }
-                }
-
-                // Edit time pickers
-                Row {
-                    spacing: Theme.spacingXS
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    visible: !root.editAllDay
-
-                    property string startHH: ("0" + root.editStartDate.getHours()).slice(-2)
-                    property string startMM: ("0" + root.editStartDate.getMinutes()).slice(-2)
-                    property string endHH: ("0" + root.editEndDate.getHours()).slice(-2)
-                    property string endMM: ("0" + root.editEndDate.getMinutes()).slice(-2)
-
-                    function applyTime(target, field, text) {
-                        var val = parseInt(text);
-                        if (isNaN(val)) return;
-                        var d = new Date(target === "start" ? root.editStartDate : root.editEndDate);
-                        if (field === "h") d.setHours(Math.max(0, Math.min(23, val)));
-                        else d.setMinutes(Math.max(0, Math.min(59, val)));
-                        if (target === "start") root.editStartDate = d;
-                        else root.editEndDate = d;
-                    }
-
-                    StyledText { text: "Start"; font.pixelSize: Theme.fontSizeSmall; color: Theme.surfaceVariantText; anchors.verticalCenter: parent.verticalCenter }
-
-                    Column {
-                        spacing: 2
-                        DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editStartDate = new Date(root.editStartDate.getTime() + 3600000) }
-                        TextInput {
-                            id: editStartHourInput
-                            width: 28; height: 20; horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter
-                            text: parent.parent.startHH; font.pixelSize: Theme.fontSizeSmall; font.family: "monospace"; color: Theme.surfaceText
-                            maximumLength: 2; inputMethodHints: Qt.ImhDigitsOnly; selectByMouse: true
-                            validator: IntValidator { bottom: 0; top: 23 }
-                            onEditingFinished: parent.parent.applyTime("start", "h", text)
-                            onActiveFocusChanged: if (activeFocus) selectAll()
-                            Keys.onTabPressed: editStartMinInput.forceActiveFocus()
-                            onTextChanged: if (activeFocus && text.length === 2) editStartMinInput.forceActiveFocus()
-                        }
-                        DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editStartDate = new Date(root.editStartDate.getTime() - 3600000) }
-                    }
-
-                    StyledText { text: ":"; font.pixelSize: Theme.fontSizeSmall; color: Theme.surfaceText; anchors.verticalCenter: parent.verticalCenter }
-
-                    Column {
-                        spacing: 2
-                        DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editStartDate = new Date(root.editStartDate.getTime() + 300000) }
-                        TextInput {
-                            id: editStartMinInput
-                            width: 28; height: 20; horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter
-                            text: parent.parent.startMM; font.pixelSize: Theme.fontSizeSmall; font.family: "monospace"; color: Theme.surfaceText
-                            maximumLength: 2; inputMethodHints: Qt.ImhDigitsOnly; selectByMouse: true
-                            validator: IntValidator { bottom: 0; top: 59 }
-                            onEditingFinished: parent.parent.applyTime("start", "m", text)
-                            onActiveFocusChanged: if (activeFocus) selectAll()
-                            Keys.onTabPressed: editEndHourInput.forceActiveFocus()
-                            onTextChanged: if (activeFocus && text.length === 2) editEndHourInput.forceActiveFocus()
-                        }
-                        DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editStartDate = new Date(root.editStartDate.getTime() - 300000) }
-                    }
-
-                    Item { width: Theme.spacingS; height: 1 }
-
-                    StyledText { text: "End"; font.pixelSize: Theme.fontSizeSmall; color: Theme.surfaceVariantText; anchors.verticalCenter: parent.verticalCenter }
-
-                    Column {
-                        spacing: 2
-                        DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editEndDate = new Date(root.editEndDate.getTime() + 3600000) }
-                        TextInput {
-                            id: editEndHourInput
-                            width: 28; height: 20; horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter
-                            text: parent.parent.endHH; font.pixelSize: Theme.fontSizeSmall; font.family: "monospace"; color: Theme.surfaceText
-                            maximumLength: 2; inputMethodHints: Qt.ImhDigitsOnly; selectByMouse: true
-                            validator: IntValidator { bottom: 0; top: 23 }
-                            onEditingFinished: parent.parent.applyTime("end", "h", text)
-                            onActiveFocusChanged: if (activeFocus) selectAll()
-                            Keys.onTabPressed: editEndMinInput.forceActiveFocus()
-                            onTextChanged: if (activeFocus && text.length === 2) editEndMinInput.forceActiveFocus()
-                        }
-                        DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editEndDate = new Date(root.editEndDate.getTime() - 3600000) }
-                    }
-
-                    StyledText { text: ":"; font.pixelSize: Theme.fontSizeSmall; color: Theme.surfaceText; anchors.verticalCenter: parent.verticalCenter }
-
-                    Column {
-                        spacing: 2
-                        DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editEndDate = new Date(root.editEndDate.getTime() + 300000) }
-                        TextInput {
-                            id: editEndMinInput
-                            width: 28; height: 20; horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter
-                            text: parent.parent.endMM; font.pixelSize: Theme.fontSizeSmall; font.family: "monospace"; color: Theme.surfaceText
-                            maximumLength: 2; inputMethodHints: Qt.ImhDigitsOnly; selectByMouse: true
-                            validator: IntValidator { bottom: 0; top: 59 }
-                            onEditingFinished: parent.parent.applyTime("end", "m", text)
-                            onActiveFocusChanged: if (activeFocus) selectAll()
-                            Keys.onTabPressed: event.accepted = true
-                        }
-                        DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editEndDate = new Date(root.editEndDate.getTime() - 300000) }
-                    }
-                }
-
-                // Edit error message
-                StyledText {
-                    text: root.editError
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: "#ff6b6b"
-                    visible: root.editError !== ""
-                    width: parent.width
-                    wrapMode: Text.WordWrap
-                }
-
-                // Save and Delete buttons
-                Row {
-                    spacing: Theme.spacingM
-
-                    Rectangle {
-                        width: 80; height: 32
-                        radius: Theme.cornerRadius
-                        color: mouseSave.containsMouse ? Theme.withAlpha(Theme.primary, 0.3) : Theme.primary
-                        StyledText { text: "Save"; font.pixelSize: Theme.fontSizeMedium; font.weight: Font.Medium; color: "#ffffff"; anchors.centerIn: parent }
-                        MouseArea { id: mouseSave; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.saveEdit() }
-                    }
-
-                    Rectangle {
-                        width: 80; height: 32
-                        radius: Theme.cornerRadius
-                        color: mouseDelete.containsMouse ? Theme.withAlpha("#ff6b6b", 0.3) : Theme.withAlpha("#ff6b6b", 0.15)
-                        StyledText { text: "Delete"; font.pixelSize: Theme.fontSizeMedium; font.weight: Font.Medium; color: "#ff6b6b"; anchors.centerIn: parent }
-                        MouseArea { id: mouseDelete; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.deleteEvent() }
-                    }
-                }
-            }
-
-            // ── Grouped events ──────────────────────────────────────
-            Column {
-                width: parent.width
-                spacing: Theme.spacingM
-                visible: !root.isLoading && !root.hasError && root.events.length > 0 && !root.showEditForm
-
-                Repeater {
-                    model: root.groupedEvents()
-
-                    Column {
-                        width: parent.width
-                        spacing: Theme.spacingS
-
-                        StyledText {
-                            text: root.formatDateHeader(modelData.date)
+                            text: "Edit Event"
                             font.pixelSize: Theme.fontSizeMedium
                             font.weight: Font.Bold
-                            color: Theme.primary
+                            color: Theme.surfaceText
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                    }
+
+                    // Calendar name (read-only display)
+                    StyledText {
+                        text: root.editEvent ? root.editEvent.calendar : ""
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: Theme.surfaceVariantText
+                    }
+
+                    // Title
+                    TextInput {
+                        width: parent.width
+                        height: 32
+                        text: root.editTitle
+                        color: Theme.surfaceText
+                        font.pixelSize: Theme.fontSizeMedium
+                        clip: true
+                        onTextChanged: root.editTitle = text
+
+                        Rectangle {
+                            anchors.fill: parent
+                            color: "transparent"
+                            border.width: 1
+                            border.color: Theme.withAlpha(Theme.surfaceText, 0.3)
+                            radius: Theme.cornerRadius
+                            z: -1
                         }
 
-                        Repeater {
-                            model: modelData.events
+                        leftPadding: Theme.spacingS
+                        verticalAlignment: TextInput.AlignVCenter
+                    }
 
-                            StyledRect {
-                                width: parent.width
-                                height: eventCol.height + Theme.spacingM * 2
+                    // Location
+                    TextInput {
+                        width: parent.width
+                        height: 32
+                        text: root.editLocation
+                        color: Theme.surfaceText
+                        font.pixelSize: Theme.fontSizeMedium
+                        clip: true
+                        onTextChanged: root.editLocation = text
+
+                        Rectangle {
+                            anchors.fill: parent
+                            color: "transparent"
+                            border.width: 1
+                            border.color: Theme.withAlpha(Theme.surfaceText, 0.3)
+                            radius: Theme.cornerRadius
+                            z: -1
+                        }
+
+                        Text {
+                            text: "Location (optional)"
+                            color: Theme.withAlpha(Theme.surfaceText, 0.3)
+                            font.pixelSize: Theme.fontSizeMedium
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: Theme.spacingS
+                            visible: root.editLocation === ""
+                        }
+
+                        leftPadding: Theme.spacingS
+                        verticalAlignment: TextInput.AlignVCenter
+                    }
+
+                    // Calendar grid for edit
+                    Column {
+                        width: parent.width
+                        spacing: Theme.spacingXS
+
+                        Row {
+                            width: parent.width
+                            height: 28
+
+                            Rectangle {
+                                width: 28; height: 28
                                 radius: Theme.cornerRadius
-                                color: eventClickArea.containsMouse
+                                color: editPrevMonth.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
+                                DankIcon { anchors.centerIn: parent; name: "chevron_left"; size: 14; color: Theme.primary }
+                                MouseArea {
+                                    id: editPrevMonth; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: { var d = new Date(root.editStartDate); d.setMonth(d.getMonth() - 1); root.editStartDate = d; }
+                                }
+                            }
+
+                            StyledText {
+                                width: parent.width - 56; height: 28
+                                text: root.editStartDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                                font.pixelSize: Theme.fontSizeMedium; font.weight: Font.Medium
+                                color: Theme.surfaceText
+                                horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                            }
+
+                            Rectangle {
+                                width: 28; height: 28
+                                radius: Theme.cornerRadius
+                                color: editNextMonth.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
+                                DankIcon { anchors.centerIn: parent; name: "chevron_right"; size: 14; color: Theme.primary }
+                                MouseArea {
+                                    id: editNextMonth; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: { var d = new Date(root.editStartDate); d.setMonth(d.getMonth() + 1); root.editStartDate = d; }
+                                }
+                            }
+                        }
+
+                        Row {
+                            width: parent.width; height: 18
+                            Repeater {
+                                model: {
+                                    var days = []; var loc = Qt.locale(); var qtFirst = loc.firstDayOfWeek;
+                                    for (var i = 0; i < 7; ++i) { var qtDay = ((qtFirst - 1 + i) % 7) + 1; days.push(loc.dayName(qtDay, Locale.ShortFormat)); }
+                                    return days;
+                                }
+                                Rectangle {
+                                    width: parent.width / 7; height: 18; color: "transparent"
+                                    StyledText { anchors.centerIn: parent; text: modelData; font.pixelSize: 10; color: Theme.withAlpha(Theme.surfaceText, 0.6); font.weight: Font.Medium }
+                                }
+                            }
+                        }
+
+                        Grid {
+                            id: editDateGrid
+                            width: parent.width; columns: 7; rows: 6
+
+                            property int displayMonth: root.editStartDate.getMonth()
+                            property int displayYear: root.editStartDate.getFullYear()
+                            property date firstDay: {
+                                var firstOfMonth = new Date(displayYear, displayMonth, 1);
+                                var jsFirst = (Qt.locale().firstDayOfWeek) % 7;
+                                var dow = firstOfMonth.getDay();
+                                var diff = (dow - jsFirst + 7) % 7;
+                                var d = new Date(firstOfMonth); d.setDate(d.getDate() - diff); return d;
+                            }
+
+                            Repeater {
+                                model: 42
+                                Rectangle {
+                                    property date dayDate: { var d = new Date(editDateGrid.firstDay); d.setDate(d.getDate() + index); return d; }
+                                    property bool isCurrentMonth: dayDate.getMonth() === editDateGrid.displayMonth
+                                    property bool isToday: dayDate.toDateString() === new Date().toDateString()
+                                    property bool isSelected: dayDate.toDateString() === root.editStartDate.toDateString()
+
+                                    width: editDateGrid.width / 7; height: 28; color: "transparent"
+
+                                    Rectangle {
+                                        anchors.centerIn: parent; width: 24; height: 24; radius: 12
+                                        color: isSelected ? Theme.primary : isToday ? Theme.withAlpha(Theme.primary, 0.12) : editDayArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.08) : "transparent"
+                                        StyledText {
+                                            anchors.centerIn: parent; text: dayDate.getDate(); font.pixelSize: 11
+                                            color: isSelected ? "#ffffff" : isToday ? Theme.primary : isCurrentMonth ? Theme.surfaceText : Theme.withAlpha(Theme.surfaceText, 0.35)
+                                            font.weight: (isToday || isSelected) ? Font.Medium : Font.Normal
+                                        }
+                                    }
+                                    MouseArea {
+                                        id: editDayArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            var d = new Date(dayDate);
+                                            d.setHours(root.editStartDate.getHours()); d.setMinutes(root.editStartDate.getMinutes());
+                                            root.editStartDate = d;
+                                            var e = new Date(root.editEndDate);
+                                            e.setFullYear(d.getFullYear()); e.setMonth(d.getMonth()); e.setDate(d.getDate());
+                                            root.editEndDate = e;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // All-day toggle
+                        Row {
+                            spacing: Theme.spacingS
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            Rectangle {
+                                width: editAlldayLabel.width + Theme.spacingM * 2; height: 28
+                                radius: Theme.cornerRadius
+                                color: root.editAllDay ? Theme.withAlpha(Theme.primary, 0.2) : Theme.surfaceContainerHigh
+                                StyledText { id: editAlldayLabel; text: "All day"; font.pixelSize: Theme.fontSizeSmall; color: root.editAllDay ? Theme.primary : Theme.surfaceVariantText; anchors.centerIn: parent }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editAllDay = !root.editAllDay }
+                            }
+                        }
+                    }
+
+                    // Edit time pickers
+                    Row {
+                        spacing: Theme.spacingXS
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: !root.editAllDay
+
+                        property string startHH: ("0" + root.editStartDate.getHours()).slice(-2)
+                        property string startMM: ("0" + root.editStartDate.getMinutes()).slice(-2)
+                        property string endHH: ("0" + root.editEndDate.getHours()).slice(-2)
+                        property string endMM: ("0" + root.editEndDate.getMinutes()).slice(-2)
+
+                        function applyTime(target, field, text) {
+                            var val = parseInt(text);
+                            if (isNaN(val)) return;
+                            var d = new Date(target === "start" ? root.editStartDate : root.editEndDate);
+                            if (field === "h") d.setHours(Math.max(0, Math.min(23, val)));
+                            else d.setMinutes(Math.max(0, Math.min(59, val)));
+                            if (target === "start") root.editStartDate = d;
+                            else root.editEndDate = d;
+                        }
+
+                        StyledText { text: "Start"; font.pixelSize: Theme.fontSizeSmall; color: Theme.surfaceVariantText; anchors.verticalCenter: parent.verticalCenter }
+
+                        Column {
+                            spacing: 2
+                            DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editStartDate = new Date(root.editStartDate.getTime() + 3600000) }
+                            TextInput {
+                                id: editStartHourInput
+                                width: 28; height: 20; horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter
+                                text: parent.parent.startHH; font.pixelSize: Theme.fontSizeSmall; font.family: "monospace"; color: Theme.surfaceText
+                                maximumLength: 2; inputMethodHints: Qt.ImhDigitsOnly; selectByMouse: true
+                                validator: IntValidator { bottom: 0; top: 23 }
+                                onEditingFinished: parent.parent.applyTime("start", "h", text)
+                                onActiveFocusChanged: if (activeFocus) selectAll()
+                                Keys.onTabPressed: editStartMinInput.forceActiveFocus()
+                                onTextChanged: if (activeFocus && text.length === 2) editStartMinInput.forceActiveFocus()
+                            }
+                            DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editStartDate = new Date(root.editStartDate.getTime() - 3600000) }
+                        }
+
+                        StyledText { text: ":"; font.pixelSize: Theme.fontSizeSmall; color: Theme.surfaceText; anchors.verticalCenter: parent.verticalCenter }
+
+                        Column {
+                            spacing: 2
+                            DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editStartDate = new Date(root.editStartDate.getTime() + 300000) }
+                            TextInput {
+                                id: editStartMinInput
+                                width: 28; height: 20; horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter
+                                text: parent.parent.startMM; font.pixelSize: Theme.fontSizeSmall; font.family: "monospace"; color: Theme.surfaceText
+                                maximumLength: 2; inputMethodHints: Qt.ImhDigitsOnly; selectByMouse: true
+                                validator: IntValidator { bottom: 0; top: 59 }
+                                onEditingFinished: parent.parent.applyTime("start", "m", text)
+                                onActiveFocusChanged: if (activeFocus) selectAll()
+                                Keys.onTabPressed: editEndHourInput.forceActiveFocus()
+                                onTextChanged: if (activeFocus && text.length === 2) editEndHourInput.forceActiveFocus()
+                            }
+                            DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editStartDate = new Date(root.editStartDate.getTime() - 300000) }
+                        }
+
+                        Item { width: Theme.spacingS; height: 1 }
+
+                        StyledText { text: "End"; font.pixelSize: Theme.fontSizeSmall; color: Theme.surfaceVariantText; anchors.verticalCenter: parent.verticalCenter }
+
+                        Column {
+                            spacing: 2
+                            DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editEndDate = new Date(root.editEndDate.getTime() + 3600000) }
+                            TextInput {
+                                id: editEndHourInput
+                                width: 28; height: 20; horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter
+                                text: parent.parent.endHH; font.pixelSize: Theme.fontSizeSmall; font.family: "monospace"; color: Theme.surfaceText
+                                maximumLength: 2; inputMethodHints: Qt.ImhDigitsOnly; selectByMouse: true
+                                validator: IntValidator { bottom: 0; top: 23 }
+                                onEditingFinished: parent.parent.applyTime("end", "h", text)
+                                onActiveFocusChanged: if (activeFocus) selectAll()
+                                Keys.onTabPressed: editEndMinInput.forceActiveFocus()
+                                onTextChanged: if (activeFocus && text.length === 2) editEndMinInput.forceActiveFocus()
+                            }
+                            DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editEndDate = new Date(root.editEndDate.getTime() - 3600000) }
+                        }
+
+                        StyledText { text: ":"; font.pixelSize: Theme.fontSizeSmall; color: Theme.surfaceText; anchors.verticalCenter: parent.verticalCenter }
+
+                        Column {
+                            spacing: 2
+                            DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_up"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editEndDate = new Date(root.editEndDate.getTime() + 300000) }
+                            TextInput {
+                                id: editEndMinInput
+                                width: 28; height: 20; horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter
+                                text: parent.parent.endMM; font.pixelSize: Theme.fontSizeSmall; font.family: "monospace"; color: Theme.surfaceText
+                                maximumLength: 2; inputMethodHints: Qt.ImhDigitsOnly; selectByMouse: true
+                                validator: IntValidator { bottom: 0; top: 59 }
+                                onEditingFinished: parent.parent.applyTime("end", "m", text)
+                                onActiveFocusChanged: if (activeFocus) selectAll()
+                                Keys.onTabPressed: event.accepted = true
+                            }
+                            DankActionButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "keyboard_arrow_down"; iconSize: 12; buttonSize: 20; iconColor: Theme.withAlpha(Theme.surfaceText, 0.5); onClicked: root.editEndDate = new Date(root.editEndDate.getTime() - 300000) }
+                        }
+                    }
+
+                    // Edit error message
+                    StyledText {
+                        text: root.editError
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: "#ff6b6b"
+                        visible: root.editError !== ""
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                    }
+
+                    // Save and Delete buttons
+                    Row {
+                        spacing: Theme.spacingM
+
+                        Rectangle {
+                            width: 80; height: 32
+                            radius: Theme.cornerRadius
+                            color: mouseSave.containsMouse ? Theme.withAlpha(Theme.primary, 0.3) : Theme.primary
+                            StyledText { text: "Save"; font.pixelSize: Theme.fontSizeMedium; font.weight: Font.Medium; color: "#ffffff"; anchors.centerIn: parent }
+                            MouseArea { id: mouseSave; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.saveEdit() }
+                        }
+
+                        Rectangle {
+                            width: 80; height: 32
+                            radius: Theme.cornerRadius
+                            color: mouseDelete.containsMouse ? Theme.withAlpha("#ff6b6b", 0.3) : Theme.withAlpha("#ff6b6b", 0.15)
+                            StyledText { text: "Delete"; font.pixelSize: Theme.fontSizeMedium; font.weight: Font.Medium; color: "#ff6b6b"; anchors.centerIn: parent }
+                            MouseArea { id: mouseDelete; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.deleteEvent() }
+                        }
+                    }
+                }
+
+                // ── Grouped events ──────────────────────────────────────
+                Column {
+                    width: parent.width
+                    spacing: Theme.spacingM
+                    visible: !root.isLoading && !root.hasError && root.events.length > 0 && !root.showEditForm
+
+                    Repeater {
+                        model: root.groupedEvents()
+
+                        Column {
+                            width: parent.width
+                            spacing: Theme.spacingS
+
+                            StyledText {
+                                text: root.formatDateHeader(modelData.date)
+                                font.pixelSize: Theme.fontSizeMedium
+                                font.weight: Font.Bold
+                                color: Theme.primary
+                            }
+
+                            Repeater {
+                                model: modelData.events
+
+                                StyledRect {
+                                    width: parent.width
+                                    height: eventCol.height + Theme.spacingM * 2
+                                    radius: Theme.cornerRadius
+                                    color: eventClickArea.containsMouse
                                     ? Theme.withAlpha(Theme.primary, 0.12)
                                     : Theme.surfaceContainerHigh
 
-                                Column {
-                                    id: eventCol
-                                    anchors.left: parent.left
-                                    anchors.leftMargin: Theme.spacingM
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: Theme.spacingM
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: Theme.spacingXS
+                                    Column {
+                                        id: eventCol
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: Theme.spacingM
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: Theme.spacingM
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: Theme.spacingXS
 
-                                    StyledText {
-                                        text: modelData.title
-                                        color: Theme.surfaceText
-                                        font.pixelSize: Theme.fontSizeMedium
-                                        font.weight: Font.Medium
-                                        width: parent.width
-                                        elide: Text.ElideRight
-                                    }
-
-                                    StyledText {
-                                        text: {
-                                            if (modelData.allDay) return "All day";
-                                            var start = root.formatEventTime(modelData);
-                                            var end = root.formatEventEndTime(modelData);
-                                            return end ? (start + " \u2013 " + end) : start;
+                                        StyledText {
+                                            text: modelData.title
+                                            color: Theme.surfaceText
+                                            font.pixelSize: Theme.fontSizeMedium
+                                            font.weight: Font.Medium
+                                            width: parent.width
+                                            elide: Text.ElideRight
                                         }
-                                        color: Theme.surfaceVariantText
-                                        font.pixelSize: Theme.fontSizeSmall
+
+                                        StyledText {
+                                            text: {
+                                                if (modelData.allDay) return "All day";
+                                                var start = root.formatEventTime(modelData);
+                                                var end = root.formatEventEndTime(modelData);
+                                                return end ? (start + " \u2013 " + end) : start;
+                                            }
+                                            color: Theme.surfaceVariantText
+                                            font.pixelSize: Theme.fontSizeSmall
+                                        }
+
+                                        StyledText {
+                                            text: modelData.location
+                                            color: Theme.surfaceVariantText
+                                            font.pixelSize: Theme.fontSizeSmall
+                                            visible: root.showLocation && (modelData.location || "") !== ""
+                                            width: parent.width
+                                            elide: Text.ElideRight
+                                        }
+
+                                        StyledText {
+                                            text: root.calendarNameForIndex(modelData.calendar)
+                                            color: Theme.surfaceVariantText
+                                            font.pixelSize: Theme.fontSizeSmall
+                                            visible: root.showCalendarName && root.calendarNameForIndex(modelData.calendar) !== ""
+                                            width: parent.width
+                                            elide: Text.ElideRight
+                                        }
                                     }
 
-                                    StyledText {
-                                        text: modelData.location
-                                        color: Theme.surfaceVariantText
-                                        font.pixelSize: Theme.fontSizeSmall
-                                        visible: root.showLocation && (modelData.location || "") !== ""
-                                        width: parent.width
-                                        elide: Text.ElideRight
-                                    }
-
-                                    StyledText {
-                                        text: root.calendarNameForIndex(modelData.calendar)
-                                        color: Theme.surfaceVariantText
-                                        font.pixelSize: Theme.fontSizeSmall
-                                        visible: root.showCalendarName && root.calendarNameForIndex(modelData.calendar) !== ""
-                                        width: parent.width
-                                        elide: Text.ElideRight
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: eventClickArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: modelData.uid ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                    onClicked: {
-                                        if (modelData.uid) root.openEditForm(modelData);
+                                    MouseArea {
+                                        id: eventClickArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: modelData.uid ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                        onClicked: {
+                                            if (modelData.uid) root.openEditForm(modelData);
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            // Scroll indicator
-            Rectangle {
-                anchors.right: parent.right
-                anchors.rightMargin: 1
-                y: popoutFlickable.visibleArea.yPosition * popoutFlickable.height
-                height: Math.max(16, popoutFlickable.visibleArea.heightRatio * popoutFlickable.height)
-                width: 3
-                radius: 1.5
-                color: Theme.withAlpha(Theme.surfaceText, 0.25)
-                visible: popoutFlickable.contentHeight > popoutFlickable.height
+                // Scroll indicator
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 1
+                    y: popoutFlickable.visibleArea.yPosition * popoutFlickable.height
+                    height: Math.max(16, popoutFlickable.visibleArea.heightRatio * popoutFlickable.height)
+                    width: 3
+                    radius: 1.5
+                    color: Theme.withAlpha(Theme.surfaceText, 0.25)
+                    visible: popoutFlickable.contentHeight > popoutFlickable.height
+                }
             }
         }
     }
