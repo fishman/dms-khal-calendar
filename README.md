@@ -1,4 +1,4 @@
-# qCal Calendar — DankMaterialShell Plugin
+# khal-calendar — DankMaterialShell Plugin
 
 A DankBar widget that shows upcoming calendar events from a khal-managed vdir, with a full popout panel for viewing, creating, editing, and deleting events.
 
@@ -13,6 +13,8 @@ A DankBar widget that shows upcoming calendar events from a khal-managed vdir, w
 - All khal calendars available — filter which ones appear in the widget
 - Create, edit, and delete events directly from the popout
 - Desktop notifications before upcoming events
+- Middle-click an event to open URLs from its description or location
+- Scrollable popout with momentum scrolling and auto-hiding scrollbar
 - Per-calendar name display and event location display
 - Configurable look-ahead window and refresh interval
 
@@ -33,14 +35,17 @@ The plugin reads and writes events through khal against a local vdir directory. 
 
 - Grouped event list by day with time ranges
 - Color-coded all-day and timed events
-- Click an event to edit title, time, and location
+- Left-click an event to edit title, time, and location
+- Middle-click an event to open URLs found in its description or location
 - Add new events with calendar selection, date/time pickers, and optional location
-- Last updated timestamp
+- Delete events from the edit form
+- Last updated timestamp with manual refresh button
+- DankFlickable scrolling with mouse wheel, touchpad momentum, and auto-hiding scrollbar
 
 ## Prerequisites
 
-- [khal](https://github.com/pimutils/khal) (`pip install khal`)
-- [vdirsyncer](https://github.com/pimutils/vdirsyncer) (`pip install vdirsyncer`)
+- [khal](https://github.com/pimutils/khal)
+- [vdirsyncer](https://github.com/pimutils/vdirsyncer)
 - `notify-send` (optional, for desktop notifications)
 
 ## Setup
@@ -71,9 +76,17 @@ fileext = .ics
 ```
 
 Run discovery and initial sync:
+
 ```bash
 vdirsyncer discover google
 vdirsyncer sync
+```
+
+Set up a recurring sync (systemd timer or cron):
+
+```bash
+# Example systemd timer: sync every 5 minutes
+systemctl --user enable vdirsyncer.timer
 ```
 
 ### 2. Configure khal
@@ -97,20 +110,23 @@ longdatetimeformat = %Y-%m-%d %H:%M
 default_calendar = YourCalendarName
 ```
 
+Verify with `khal list` to confirm events appear.
+
 ### 3. Install the plugin
 
 ```bash
-git clone https://github.com/szabolcsf/dms-qcal-calendar.git
-cp -r dms-qcal-calendar ~/.config/DankMaterialShell/plugins/qcalCalendar
+git clone https://github.com/szabolcsf/dms-khal-calendar.git
+cp -r dms-khal-calendar ~/.config/DankMaterialShell/plugins/khalCalendar
 ```
 
-Then enable the plugin in DMS Settings → Plugins, and add it to your DankBar.
+Enable the plugin in DMS Settings → Plugins, then add it to your DankBar.
 
 ### 4. Configure plugin settings
 
-In the plugin settings, set:
-- **Vdir base path**: `~/.local/share/khal/calendars/` (or your custom path)
-- **Calendar filter**: comma-separated calendar names to show, or leave empty for all
+In the plugin settings:
+
+- **Vdir base path**: set to your khal calendars directory (default: `~/.local/share/khal/calendars/`)
+- **Calendar filter**: comma-separated calendar names to show, or leave empty for all. Use `khal printcalendars` to see available names.
 
 ## Settings
 
@@ -124,6 +140,28 @@ In the plugin settings, set:
 | Show calendar name | Display which calendar each event belongs to | Off |
 | Desktop notifications | Send a notification before upcoming events | On |
 | Notify before (minutes) | How far in advance to notify | 15 |
+
+## How it works
+
+### Event listing
+
+`khal list <today> <today+Nd> --json ...` fetches events. khal outputs one JSON array per day — each parsed and merged into the event list. The calendar filter passes `-a <name>` flags to restrict which calendars appear.
+
+### Event creation
+
+`khal new -a <calendar> <start> <end> <summary> --location <loc>` creates events. All-day events use date-only format; timed events use `YYYY-MM-DD HH:MM`.
+
+### Event editing / deletion
+
+The plugin reads the event's `.ics` file from `<vdir>/<calendar>/<uid>.ics`, modifies `SUMMARY`, `DTSTART`, `DTEND`, and `LOCATION` fields via `sed`, and writes back. khal picks up changes on the next operation. Deletion removes the `.ics` file directly.
+
+### Notifications
+
+`khal at <now> --notstarted --json ...` checks for events starting within the notify window. Deduplication uses persisted state via `pluginService.savePluginData`. New events fire `notify-send`.
+
+### URL opening
+
+Middle-clicking an event scans its description and location for `https?://` URLs and opens each via `xdg-open`.
 
 ## Compositors
 
