@@ -508,7 +508,7 @@ PluginComponent {
     }
 
     function eventDayPrefix(ev) {
-        var datePart = ev.start.split("T")[0];
+        var datePart = ev.start.split(" ")[0];
         var parts = datePart.split("-");
         var d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
         var now = new Date();
@@ -527,23 +527,20 @@ PluginComponent {
 
     function formatEventTime(ev) {
         if (ev.allDay) return "All day";
-        if (ev.start.indexOf("T") === -1) return "All day";
-        var parts = ev.start.split("T");
+        var parts = ev.start.split(" ");
         if (parts.length < 2) return "";
         return parts[1].substring(0, 5);
     }
 
     function formatEventEndTime(ev) {
         if (ev.allDay) return "";
-        if (ev.end.indexOf("T") === -1) return "";
-        var parts = ev.end.split("T");
+        var parts = ev.end.split(" ");
         if (parts.length < 2) return "";
         return parts[1].substring(0, 5);
     }
 
     function formatDateHeader(dateStr) {
-        // dateStr may be "2026-03-10" or "2026-03-10T15:30:00"
-        var datePart = dateStr.split("T")[0];
+        var datePart = dateStr.split(" ")[0];
         var parts = datePart.split("-");
         var d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
         var now = new Date();
@@ -563,7 +560,7 @@ PluginComponent {
     }
 
     function eventDateKey(ev) {
-        return ev.start.split("T")[0];
+        return ev.start.split(" ")[0];
     }
 
     function groupedEvents() {
@@ -588,11 +585,10 @@ PluginComponent {
         return "" + eventCount;
     }
 
-    function calendarNameForIndex(idx) {
-        for (var i = 0; i < calendars.length; i++) {
-            if (calendars[i].index === idx) return calendars[i].name;
-        }
-        return "Calendar " + idx;
+    function calendarNameForIndex(idxOrName) {
+        if (typeof idxOrName === "string") return idxOrName;
+        if (calendars.length > idxOrName) return calendars[idxOrName].name;
+        return "Calendar " + idxOrName;
     }
 
     // ── Horizontal bar pill ─────────────────────────────────────────
@@ -773,7 +769,7 @@ PluginComponent {
 
                             Rectangle {
                                 property bool isReadOnly: modelData.readOnly === true
-                                property bool isSelected: root.addCalendarIdx === modelData.index && !isReadOnly
+                                property bool isSelected: root.addCalendarIdx === index && !isReadOnly
 
                                 width: calBtnRow.width + Theme.spacingM * 2
                                 height: 30
@@ -799,7 +795,7 @@ PluginComponent {
                                     }
 
                                     StyledText {
-                                        text: modelData.name || ("Calendar " + modelData.index)
+                                        text: modelData.name || ("Calendar " + index)
                                         font.pixelSize: Theme.fontSizeSmall
                                         font.weight: isSelected ? Font.Medium : Font.Normal
                                         color: isSelected ? Theme.primary : Theme.surfaceText
@@ -812,7 +808,7 @@ PluginComponent {
                                     cursorShape: isReadOnly ? Qt.ArrowCursor : Qt.PointingHandCursor
                                     onClicked: {
                                         if (!isReadOnly) {
-                                            root.addCalendarIdx = modelData.index;
+                                            root.addCalendarIdx = index;
                                             root.addError = "";
                                         }
                                     }
@@ -1754,10 +1750,10 @@ PluginComponent {
                                     }
 
                                     StyledText {
-                                        text: root.calendarNameForIndex(modelData.calendarIndex)
+                                        text: root.calendarNameForIndex(modelData.calendar)
                                         color: Theme.surfaceVariantText
                                         font.pixelSize: Theme.fontSizeSmall
-                                        visible: root.showCalendarName && root.calendarNameForIndex(modelData.calendarIndex) !== ""
+                                        visible: root.showCalendarName && root.calendarNameForIndex(modelData.calendar) !== ""
                                         width: parent.width
                                         elide: Text.ElideRight
                                     }
