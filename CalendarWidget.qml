@@ -217,8 +217,25 @@ PluginComponent {
 
     // ── Check notifications ─────────────────────────────────────────
     function checkNotifications() {
+        var now = new Date();
+        _notifyWindowStart = now.toISOString();
+
+        var startStr = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate())
+                       + " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+
+        var cmd = ["khal", "at", startStr, "--notstarted",
+            "--json", "uid", "--json", "start", "--json", "title",
+            "--json", "location", "--json", "all-day"];
+        if (calendarFilter) {
+            var names = calendarFilter.split(",");
+            for (var i = 0; i < names.length; i++) {
+                var name = names[i].trim();
+                if (name) { cmd.push("-a"); cmd.push(name); }
+            }
+        }
+
         _notifyOutput = "";
-        notifyProc.command = ["python3", root.wrapperPath, "notify", "--minutes", "" + root.notifyMinutes];
+        notifyProc.command = cmd;
         notifyProc.running = true;
     }
 
@@ -228,7 +245,62 @@ PluginComponent {
         stdout: SplitParser {
             onRead: data => { root._notifyOutput += data + "\n"; }
         }
-        onExited: {}  // fire and forget
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0 || !root._notifyOutput.trim()) return;
+
+            var notified = {};
+            try {
+                var saved = pluginService.loadPluginData(pluginId, "_notifiedState", "");
+                if (saved) notified = JSON.parse(saved);
+            } catch (e) {}
+
+            var cutoffTime = new Date(new Date(root._notifyWindowStart).getTime() - 86400000);
+            var cutoff = isNaN(cutoffTime.getTime()) ? "" : cutoffTime.toISOString();
+            var pruned = {};
+            for (var k in notified) {
+                if (!cutoff || notified[k] > cutoff) pruned[k] = notified[k];
+            }
+            notified = pruned;
+
+            try {
+                var lines = root._notifyOutput.trim().split("\n");
+                for (var i = 0; i < lines.length; i++) {
+                    var line = lines[i].trim();
+                    if (!line) continue;
+                    try {
+                        var dayEvents = JSON.parse(line);
+                        for (var j = 0; j < dayEvents.length; j++) {
+                            var ev = dayEvents[j];
+                            var key = ev.uid || (ev.title + "|" + ev.start);
+                            if (notified[key]) continue;
+
+                            var body = "";
+                            if (ev["all-day"] !== "True") {
+                                var startParts = ev.start.split(" ");
+                                if (startParts.length > 1) body = startParts[1];
+                            }
+                            if (ev.location) body += (body ? "\n" : "") + ev.location;
+
+                            var notifyCmd = ["notify-send", "-i", "calendar", "-u", "normal",
+                                "-a", "qCal Calendar", ev.title || "(no title)"];
+                            if (body) notifyCmd.push(body);
+                            notifyFireProc.command = notifyCmd;
+                            notifyFireProc.running = true;
+
+                            notified[key] = new Date().toISOString();
+                        }
+                    } catch (e2) {}
+                }
+            } catch (e) {}
+
+            pluginService.savePluginData(pluginId, "_notifiedState", JSON.stringify(notified));
+        }
+    }
+
+    Process {
+        id: notifyFireProc
+        running: false
+        stdout: SplitParser { onRead: data => {} }
     }
 
     // ── Add event ───────────────────────────────────────────────────
