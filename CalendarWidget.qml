@@ -632,22 +632,13 @@ PluginComponent {
 
     // ── Popout panel ────────────────────────────────────────────────
     popoutContent: Component {
-        Flickable {
-            id: popoutFlickable
-            anchors.fill: parent
-            contentHeight: popoutColumn.implicitHeight
-            clip: true
-            flickableDirection: Flickable.VerticalFlick
+        Column {
+            spacing: Theme.spacingL
+            Component.onCompleted: { root.showAddForm = false; root.showEditForm = false; }
 
-            Column {
-                id: popoutColumn
-                width: popoutFlickable.width
-                spacing: Theme.spacingL
-                Component.onCompleted: { root.showAddForm = false; root.showEditForm = false; }
-
-                // ── Header ──────────────────────────────────────────
-                Row {
-                    width: parent.width
+            // ── Header ──────────────────────────────────────────────
+            Row {
+                width: parent.width
 
                 Column {
                     spacing: Theme.spacingXS
@@ -1782,10 +1773,8 @@ PluginComponent {
                     }
                 }
             }
-            }
         }
     }
 
     popoutWidth: 380
-    popoutHeight: 620
 }
