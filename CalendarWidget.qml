@@ -9,17 +9,14 @@ PluginComponent {
     id: root
 
     // ── Persisted settings ──────────────────────────────────────────
+    property string calendarFilter: ""
+    property string vdirBasePath: ""
     property int lookAheadDays: 7
-    property int refreshInterval: 5       // minutes
+    property int refreshInterval: 5
     property bool showLocation: true
     property bool showCalendarName: false
     property bool notificationsEnabled: true
-    property int notifyMinutes: 15        // notify N minutes before event
-    property string caldavUrl: ""
-    property string caldavUsername: ""
-    property string caldavPassword: ""
-    property string _lastSyncedCreds: ""
-    property bool _credsSeeded: false
+    property int notifyMinutes: 15
 
     // ── Runtime state ───────────────────────────────────────────────
     property var events: []
@@ -28,7 +25,7 @@ PluginComponent {
     property bool hasError: false
     property string errorText: ""
     property string lastUpdated: ""
-    property var calendars: []            // [{index, name, host}]
+    property var calendars: []            // [{name: string}]
     property bool showAddForm: false
     property string addError: ""
 
@@ -46,7 +43,7 @@ PluginComponent {
 
     // Edit event form state
     property bool showEditForm: false
-    property var editEvent: null        // the event object being edited
+    property var editEvent: null
     property string editTitle: ""
     property var editStartDate: new Date()
     property var editEndDate: new Date()
@@ -61,108 +58,19 @@ PluginComponent {
     property string _calOutput: ""
     property string _editOutput: ""
     property string _deleteOutput: ""
-
-    property string wrapperPath: {
-        var qmlPath = Qt.resolvedUrl(".");
-        var dir = qmlPath.toString().replace(/^file:\/\//, "");
-        return dir + "qcal-wrapper.py";
-    }
+    property string _notifyWindowStart: ""
 
     // ── Load settings ───────────────────────────────────────────────
     function loadSettings() {
         if (!pluginService || !pluginService.loadPluginData) return;
+        calendarFilter = pluginService.loadPluginData(pluginId, "calendarFilter", "") || "";
+        vdirBasePath = pluginService.loadPluginData(pluginId, "vdirBasePath", Quickshell.env("HOME") + "/.local/share/khal/calendars/") || "";
         lookAheadDays = pluginService.loadPluginData(pluginId, "lookAheadDays", 7) || 7;
         refreshInterval = pluginService.loadPluginData(pluginId, "refreshInterval", 5) || 5;
         showLocation = pluginService.loadPluginData(pluginId, "showLocation", true) !== false;
         showCalendarName = pluginService.loadPluginData(pluginId, "showCalendarName", false) === true;
         notificationsEnabled = pluginService.loadPluginData(pluginId, "notificationsEnabled", true) !== false;
         notifyMinutes = pluginService.loadPluginData(pluginId, "notifyMinutes", 15) || 15;
-        caldavUrl = pluginService.loadPluginData(pluginId, "caldavUrl", "") || "";
-        caldavUsername = pluginService.loadPluginData(pluginId, "caldavUsername", "") || "";
-        caldavPassword = pluginService.loadPluginData(pluginId, "caldavPassword", "") || "";
-        if (!_credsSeeded) seedCredsFromConfig();
-        else syncQcalConfig();
-    }
-
-    function seedCredsFromConfig() {
-        _credsSeeded = true;
-        seedProc.command = ["python3", "-c",
-            "import json, os, sys\n" +
-            "f = os.path.expanduser('~/.config/qcal/config.json')\n" +
-            "try:\n" +
-            "    cfg = json.load(open(f))\n" +
-            "except: sys.exit(0)\n" +
-            "cals = cfg.get('Calendars', [])\n" +
-            "if not cals: sys.exit(0)\n" +
-            "c = cals[0]\n" +
-            "u = c.get('Username', '')\n" +
-            "p = c.get('Password', '')\n" +
-            "if not p and c.get('PasswordCmd'):\n" +
-            "    import subprocess\n" +
-            "    try: p = subprocess.run(['sh','-c',c['PasswordCmd']], capture_output=True, text=True, timeout=5).stdout.strip()\n" +
-            "    except: pass\n" +
-            "urls = [x.get('Url','') for x in cals if x.get('Username') == u]\n" +
-            "from os.path import commonprefix\n" +
-            "base = commonprefix(urls).rstrip('/').rsplit('/',1)[0] + '/' if len(urls) > 1 else (urls[0] if urls else '')\n" +
-            "json.dump({'url': base, 'username': u, 'password': p}, sys.stdout)\n"
-        ];
-        seedProc.running = true;
-    }
-
-    Process {
-        id: seedProc
-        running: false
-        property string _out: ""
-        stdout: SplitParser {
-            onRead: data => { seedProc._out += data; }
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0 || !_out.trim()) return;
-            try {
-                var creds = JSON.parse(_out.trim());
-                if (creds.url && !root.caldavUrl) {
-                    root.caldavUrl = creds.url;
-                    if (root.pluginService) root.pluginService.savePluginData(root.pluginId, "caldavUrl", creds.url);
-                }
-                if (creds.username && !root.caldavUsername) {
-                    root.caldavUsername = creds.username;
-                    if (root.pluginService) root.pluginService.savePluginData(root.pluginId, "caldavUsername", creds.username);
-                }
-                if (creds.password && !root.caldavPassword) {
-                    root.caldavPassword = creds.password;
-                    if (root.pluginService) root.pluginService.savePluginData(root.pluginId, "caldavPassword", creds.password);
-                }
-                root._lastSyncedCreds = root.caldavUrl + "|" + root.caldavUsername + "|" + root.caldavPassword;
-            } catch (e) {}
-            _out = "";
-        }
-    }
-
-    function syncQcalConfig() {
-        if (!caldavUrl || !caldavUsername || !caldavPassword) return;
-        var credsKey = caldavUrl + "|" + caldavUsername + "|" + caldavPassword;
-        if (credsKey === _lastSyncedCreds) return;
-        _lastSyncedCreds = credsKey;
-        _syncOutput = "";
-        syncProc.command = ["python3", root.wrapperPath, "discover",
-            caldavUrl, caldavUsername, caldavPassword];
-        syncProc.running = true;
-    }
-
-    property string _syncOutput: ""
-
-    Process {
-        id: syncProc
-        running: false
-        stdout: SplitParser {
-            onRead: data => { root._syncOutput += data; }
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) {
-                root.fetchEvents();
-                root.fetchCalendars();
-            }
-        }
     }
 
     Component.onCompleted: {
@@ -202,7 +110,30 @@ PluginComponent {
     // ── Fetch events ────────────────────────────────────────────────
     function fetchEvents() {
         _pendingOutput = "";
-        fetchProc.command = ["python3", root.wrapperPath, "list", "--days", "" + root.lookAheadDays];
+        var today = new Date();
+        var endDate = new Date(today);
+        endDate.setDate(endDate.getDate() + lookAheadDays);
+        var startStr = today.getFullYear() + "-" + pad2(today.getMonth() + 1) + "-" + pad2(today.getDate());
+        var endStr = endDate.getFullYear() + "-" + pad2(endDate.getMonth() + 1) + "-" + pad2(endDate.getDate());
+
+        var cmd = ["khal", "list", startStr, endStr,
+            "--json", "start", "--json", "end", "--json", "title",
+            "--json", "calendar", "--json", "calendar-color", "--json", "uid",
+            "--json", "all-day", "--json", "location", "--json", "description"];
+
+        // Add calendar filter flags
+        if (calendarFilter) {
+            var names = calendarFilter.split(",");
+            for (var i = 0; i < names.length; i++) {
+                var name = names[i].trim();
+                if (name) {
+                    cmd.push("-a");
+                    cmd.push(name);
+                }
+            }
+        }
+
+        fetchProc.command = cmd;
         fetchProc.running = true;
     }
 
@@ -214,29 +145,47 @@ PluginComponent {
         }
         onExited: (exitCode, exitStatus) => {
             try {
-                var json = JSON.parse(root._pendingOutput.trim());
-                if (json.error) {
+                if (exitCode !== 0) {
                     root.hasError = true;
-                    root.errorText = json.error;
+                    root.errorText = "khal returned error code " + exitCode;
                 } else {
-                    root.events = json.events || [];
-                    root.eventCount = json.count || 0;
+                    var lines = root._pendingOutput.trim().split("\n");
+                    var allEvents = [];
+                    for (var i = 0; i < lines.length; i++) {
+                        var line = lines[i].trim();
+                        if (!line) continue;
+                        try {
+                            var dayEvents = JSON.parse(line);
+                            for (var j = 0; j < dayEvents.length; j++) {
+                                var ev = dayEvents[j];
+                                allEvents.push({
+                                    title: ev.title || "(no title)",
+                                    start: ev.start || "",
+                                    end: ev.end || "",
+                                    allDay: ev["all-day"] === "True",
+                                    location: ev.location || "",
+                                    description: ev.description || "",
+                                    calendar: ev.calendar || "",
+                                    calendarColor: ev["calendar-color"] || null,
+                                    uid: ev.uid || ""
+                                });
+                            }
+                        } catch (e) {
+                            // skip unparseable lines
+                        }
+                    }
+                    root.events = allEvents;
+                    root.eventCount = allEvents.length;
                     root.hasError = false;
                 }
             } catch (e) {
-                // No config or empty response
-                if (root._pendingOutput === "") {
-                    root.hasError = true;
-                    root.errorText = "Configure your CalDAV account in plugin settings";
-                } else {
-                    root.hasError = true;
-                    root.errorText = "Parse error";
-                }
+                root.hasError = true;
+                root.errorText = "Failed to parse events: " + e;
             }
             root.isLoading = false;
 
             var now = new Date();
-            root.lastUpdated = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+            root.lastUpdated = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
         }
     }
 
