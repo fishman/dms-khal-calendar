@@ -111,10 +111,11 @@ PluginComponent {
     // ── Fetch events ────────────────────────────────────────────────
     function fetchEvents() {
         _pendingOutput = "";
-        var today = new Date();
-        var endDate = new Date(today);
+        var now = new Date();
+        var endDate = new Date(now);
         endDate.setDate(endDate.getDate() + lookAheadDays);
-        var startStr = today.getFullYear() + "-" + pad2(today.getMonth() + 1) + "-" + pad2(today.getDate());
+        var startStr = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate())
+                       + " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes());
         var endStr = endDate.getFullYear() + "-" + pad2(endDate.getMonth() + 1) + "-" + pad2(endDate.getDate());
 
         var cmd = ["khal", "list", startStr, endStr,
@@ -175,6 +176,12 @@ PluginComponent {
                             // skip unparseable lines
                         }
                     }
+                    allEvents = allEvents.filter(e => !e.allDay);
+                    allEvents.sort((a, b) => {
+                        var sa = a.start.indexOf(" ") >= 0 ? a.start : a.start + " 00:00";
+                        var sb = b.start.indexOf(" ") >= 0 ? b.start : b.start + " 00:00";
+                        return sa < sb ? -1 : sa > sb ? 1 : 0;
+                    });
                     root.events = allEvents;
                     root.eventCount = allEvents.length;
                     root.hasError = false;
