@@ -596,7 +596,6 @@ PluginComponent {
 
             StyledText {
                 text: root.nextEventSummary()
-                font.pixelSize: Theme.fontSizeMedium
                 color: Theme.surfaceText
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
