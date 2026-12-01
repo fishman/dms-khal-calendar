@@ -3,6 +3,7 @@
   "name": "Khal Calendar",
   "description": "Calendar widget using khal and vdirsyncer for CalDAV sync",
   "version": "0.1.2",
+  "requires_dms": ">=2.0.0",
   "author": "Reza Jelveh",
   "icon": "calendar_month",
   "type": "widget",
